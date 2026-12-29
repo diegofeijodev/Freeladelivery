@@ -221,7 +221,9 @@ async function staffApproves() {
   await page.getByRole('button', { name: 'Está certo' }).click();
   for (const name of ['A CNH está no prazo', 'Vi a EAR na CNH', 'Vi o curso em Cursos Especializados'])
     await page.getByRole('checkbox', { name }).check();
-  check(await page.getByText('Nada falta para aprovar.').isVisible(), 'com tudo conferido, nada falta');
+  // A última conferência ainda está indo para a API.
+  await page.getByText('Nada falta para aprovar.').waitFor();
+  check(true, 'com tudo conferido, nada falta');
   await page.getByRole('button', { name: 'Aprovar cadastro' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Aprovar cadastro' }).click();
   await page.getByText(/Cadastro aprovado por/).waitFor();
