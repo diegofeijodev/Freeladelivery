@@ -64,11 +64,15 @@ O site vai para a Vercel. API, Postgres e HTTPS ficam em uma máquina, por `dock
 
 | Comando | O que faz |
 |---|---|
-| `sudo bash infra/server-setup.sh` | Prepara um Ubuntu 24.04 novo, no servidor |
+| `ACCOUNT=... SSH_KEY=... SSH_FROM=... ALERT_EMAIL=... bash infra/aws-create.sh` | Cria a máquina, o IP fixo, o bucket das cópias e o alerta de gasto. Roda no CloudShell |
+| `sudo bash infra/server-setup.sh` | Prepara um Ubuntu 24.04 novo, no servidor. A máquina criada acima já nasce com ele |
 | `HOST=ubuntu@... bash infra/deploy.sh` | Gera a imagem aqui, copia o banco, sobe a API e volta sozinho se ela não responder |
 | `API=... SITE=... TEAM=... bash infra/deploy-web.sh` | Publica o site |
 | `bash infra/backup.sh` | Copia banco e documentos. O cron já roda todo dia |
 | `bash infra/restore-test.sh backups/...dump` | Prova que a cópia volta, em um Postgres à parte |
+
+O SSH só aceita o IP dado em `SSH_FROM`. Se a internet de quem sobe trocar de IP, a conexão só fica esperando. No CloudShell:
+`aws ec2 authorize-security-group-ingress --group-name freela-delivery --protocol tcp --port 22 --cidr NOVO_IP/32` (e `revoke-security-group-ingress` com o antigo).
 
 Na primeira subida, no servidor: `docker compose -f docker-compose.prod.yml exec api node dist/scripts/seed.js` e
 `docker compose -f docker-compose.prod.yml exec api node dist/scripts/create-admin.js --email ... --name "..."`.
