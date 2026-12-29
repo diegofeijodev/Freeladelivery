@@ -3,7 +3,7 @@
 import clsx from 'clsx';
 import { Controller, useWatch } from 'react-hook-form';
 import { z } from 'zod';
-import { signupWhatsapp } from '@/features/account/signup-draft';
+import { signupDraft } from '@/features/account/signup-draft';
 import { CheckBox } from '@/ui/choice';
 import { Field } from '@/ui/field';
 import { useApiForm } from '@/ui/form';
@@ -40,7 +40,7 @@ export function FunctionsStep(props: StepProps) {
   const form = useApiForm({
     draft: draftKey('functions', registration),
     schema,
-    defaultValues: { functions: saved.length === 0 && signupWhatsapp() ? ['courier'] : saved },
+    defaultValues: { functions: saved.length === 0 && signupDraft() ? ['courier'] : saved },
     submit: ({ functions }) => save('functions', { functions }),
   });
   const courier = useWatch({ control: form.control, name: 'functions' }).includes('courier');

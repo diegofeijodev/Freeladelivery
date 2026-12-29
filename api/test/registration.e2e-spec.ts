@@ -39,7 +39,7 @@ describe('cadastro do profissional', () => {
       expect([step, reply.status, reply.body.next_step]).toEqual([step, 200, next]);
     }
     const { body } = await get();
-    expect(body.personal).toEqual({ cpf: '52998224725', birth_date: '1998-03-14' });
+    expect(body.personal).toMatchObject({ cpf: '52998224725', birth_date: '1998-03-14', address: { cep: '13201002', complement: null } });
     expect(body.license.motorcycle).toMatchObject({ plate: 'BRA2E19', owner_authorized: null });
     expect(body.payout).toEqual({
       pix_key_type: 'cpf',
@@ -55,6 +55,7 @@ describe('cadastro do profissional', () => {
       ['personal', { ...PERSONAL, cpf: '111.111.111-11' }, 'cpf'],
       ['personal', { ...PERSONAL, birth_date: addYears(todaySp(), -17) }, 'birth_date'],
       ['personal', { ...PERSONAL, birth_date: '1998-02-30' }, 'birth_date'],
+      ['personal', { ...PERSONAL, address: { ...PERSONAL.address, city_id: 9 } }, 'address.city_id'],
       ['payout', { ...PAYOUT, pix_key_type: 'email' }, 'pix_key'],
       ['payout', { ...PAYOUT, emergency_phone: person.whatsapp }, 'emergency_phone'],
       ['availability', { slots: ['sat_brunch'], radius_km: 5 }, 'slots.0'],
@@ -207,6 +208,14 @@ describe('cadastro do profissional', () => {
     const event = await server.db.auditEvent.findFirstOrThrow({ where: { action: 'registration_returned' } });
     expect(event.data).toEqual({ changed: ['license'] });
     expect(JSON.stringify(event.data)).not.toContain('999');
+  });
+
+  it('CEP: achado, não achado, fora do ar e com cidade desconhecida', async () => {
+    const cep = (value: string) => server.call('GET', `/v1/cep/${value}`, { cookie: person.cookie });
+    expect((await cep('01001-000')).body).toMatchObject({ street: 'Praça da Sé', city: { id: 3550308, name: 'São Paulo', state: 'SP' } });
+    expect((await cep('00000000')).body.error.code).toBe('CEP_NOT_FOUND');
+    expect([(await cep('99999999')).status, (await cep('99999999')).body.error.code]).toEqual([503, 'CEP_UNAVAILABLE']);
+    expect((await cep('123')).status).toBeGreaterThanOrEqual(400);
   });
 
   it('cidade: acha sem acento, com o estado junto, e prefere o começo do nome', async () => {

@@ -23,7 +23,7 @@ export const signupInput = (changes: Record<string, unknown> = {}) => {
     name: 'João Pereira da Silva',
     cpf: cpfNumber(next),
     whatsapp: `(11) 98${String(next).padStart(3, '0')}-4321`,
-    city_id: JUNDIAI,
+    cep: '13201-002',
     email: `pessoa${next}@teste.local`,
     password: PASSWORD,
     accepted_terms_version: LEGAL_VERSIONS.terms,
@@ -34,7 +34,11 @@ export const signupInput = (changes: Record<string, unknown> = {}) => {
   };
 };
 
-export const PERSONAL = { cpf: '529.982.247-25', birth_date: '1998-03-14' };
+export const PERSONAL = {
+  cpf: '529.982.247-25',
+  birth_date: '1998-03-14',
+  address: { cep: '13201-002', street: 'Rua do Rosário', number: '120', complement: null, district: 'Centro', city_id: JUNDIAI },
+};
 export const LICENSE = {
   cnh_number: '01234567890',
   cnh_category: 'AB',

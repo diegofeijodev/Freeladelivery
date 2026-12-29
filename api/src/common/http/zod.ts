@@ -2,7 +2,7 @@ import { Body, Injectable, PipeTransform, Query } from '@nestjs/common';
 import { ZodTypeAny, z } from 'zod';
 import { AppError, FieldErrors } from '../errors/app-error';
 
-/** Uma mensagem por campo, a primeira. O caminho aninhado vira `motorcycle.plate`. */
+/** Uma mensagem por campo, a primeira. O caminho aninhado vira `endereco.cep`. */
 export function fieldErrors(error: z.ZodError): FieldErrors {
   const fields: FieldErrors = {};
   for (const issue of error.issues) {

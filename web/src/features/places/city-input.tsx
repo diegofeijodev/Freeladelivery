@@ -25,7 +25,7 @@ export function CityInput({ value, onChange, onBlur, compact, placeholder }: Pro
   const [query, setQuery] = useState('');
   const box = useRef<HTMLDivElement>(null);
 
-  // Valor trocado por fora ("Limpar filtros", rascunho que voltou).
+  // Valor trocado por fora (CEP encontrado, "Limpar filtros").
   const [seen, setSeen] = useState(value);
   if (seen?.id !== value?.id) {
     setSeen(value);

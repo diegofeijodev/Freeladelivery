@@ -1,12 +1,16 @@
 /**
- * O WhatsApp digitado na página inicial, até criar a conta. Fica só na memória da página: não vai para o endereço, para o
- * histórico nem para o armazenamento do navegador.
+ * O WhatsApp e o CEP digitados na página inicial, até criar a conta. Ficam só na memória da página: não vão para o endereço,
+ * para o histórico nem para o armazenamento do navegador.
  */
-let draft: string | null = null;
+interface SignupDraft {
+  whatsapp: string;
+  cep: string;
+}
+let draft: SignupDraft | null = null;
 let source: string | null = null;
 
-export const signupWhatsapp = () => draft;
-export const saveSignupWhatsapp = (next: string | null) => {
+export const signupDraft = () => draft;
+export const saveSignupDraft = (next: SignupDraft | null) => {
   draft = next;
 };
 

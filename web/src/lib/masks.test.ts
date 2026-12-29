@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { dateToIso, isoToDate, maskCnpj, maskCpf, maskDate, maskPhone, maskPlate } from './masks';
+import { dateToIso, isoToDate, maskCep, maskCnpj, maskCpf, maskDate, maskPhone, maskPlate } from './masks';
 import { brl, parseBrl } from './money';
 
 describe('máscaras', () => {
   it('formatam enquanto a pessoa digita', () => {
     expect(maskCpf('5299')).toBe('529.9');
     expect(maskCpf('52998224725999')).toBe('529.982.247-25');
+    expect(maskCep('13201002')).toBe('13201-002');
     expect(maskDate('2812')).toBe('28/12');
     expect(maskPhone('')).toBe('');
     expect(maskPhone('11')).toBe('(11');

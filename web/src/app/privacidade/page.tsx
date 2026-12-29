@@ -30,7 +30,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <Items>
         {[
-          'Nome, CPF, WhatsApp, e-mail e a cidade onde você quer trabalhar.',
+          'Nome, CPF, WhatsApp, e-mail, CEP e a cidade onde você quer trabalhar.',
           'Senha, embaralhada. Ninguém da equipe consegue ler.',
           'Aceites: qual texto você aceitou, a data, a hora e o endereço de internet (IP).',
           'Por qual divulgação você chegou, quando o link do anúncio diz.',
@@ -47,6 +47,7 @@ const SECTIONS: LegalSection[] = [
         <Items>
           {[
             'Data de nascimento e as funções que você marcou.',
+            'Endereço completo: CEP, rua, número, complemento, bairro e cidade.',
             'Horários em que você pode trabalhar.',
             'Chave Pix.',
             'Contato de emergência: nome e telefone.',
@@ -64,7 +65,7 @@ const SECTIONS: LegalSection[] = [
           ]}
         </Items>
         <p>Se você desmarcar motoboy depois, esses dados continuam guardados até você excluir o cadastro.</p>
-        <p>Não pedimos o endereço da sua casa e não usamos a localização do seu celular.</p>
+        <p>Não usamos a localização do seu celular.</p>
       </>
     ),
   },
@@ -135,6 +136,7 @@ const SECTIONS: LegalSection[] = [
           {[
             'Amazon Web Services: guarda o banco de dados, os documentos e as cópias de segurança em servidores no Brasil.',
             'Vercel: entrega as páginas do site. Recebe o endereço de internet (IP) de quem visita e pode usar servidores fora do Brasil. Não recebe o seu cadastro.',
+            'ViaCEP e OpenCEP: acham a rua e a cidade pelo CEP. Recebem só o CEP que você digita, sem o seu nome.',
             'WhatsApp e Google: levam as mensagens que você troca com a equipe por WhatsApp e por e-mail. Também podem usar servidores fora do Brasil e têm as próprias políticas.',
           ]}
         </Items>

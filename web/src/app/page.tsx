@@ -28,8 +28,11 @@ const LINKS = [
 ];
 
 const STEPS = [
-  { title: 'Crie sua conta', text: 'Só pede nome, CPF, WhatsApp, e-mail e a sua cidade.' },
-  { title: 'Complete o cadastro', text: 'Função, horários, Pix e documentos. Cada etapa fica salva, e dá para continuar depois.' },
+  { title: 'Crie sua conta', text: 'Só pede nome, CPF, WhatsApp, e-mail e CEP.' },
+  {
+    title: 'Complete o cadastro',
+    text: 'Função, endereço, horários, Pix e documentos. Cada etapa fica salva, e dá para continuar depois.',
+  },
   { title: 'A equipe confere os documentos', text: 'Se algo precisar de acerto, você vê o que é e corrige pelo celular.' },
   {
     title: 'Espere a vaga na sua cidade',

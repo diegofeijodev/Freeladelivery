@@ -5,7 +5,7 @@
  *   STAFF_LOGIN=… STAFF_PASSWORD=… yarn e2e
  *   SHOTS=/pasta yarn e2e      guarda uma foto de cada tela
  */
-import { SITE, check, enter, launch, look, makePerson, makePhone, pdf, phone, photo, pickCity } from './apoio.mjs';
+import { CEP, SITE, check, enter, launch, look, makePerson, makePhone, pdf, phone, photo } from './apoio.mjs';
 
 const problems = [];
 const person = makePerson();
@@ -30,7 +30,10 @@ async function legalLinks(page) {
     ['termos de uso', 'Termos de uso'],
     ['política de privacidade', 'Política de privacidade'],
   ]) {
-    const [tab] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('main').getByRole('link', { name: link }).click()]);
+    const [tab] = await Promise.all([
+      page.context().waitForEvent('page'),
+      page.getByRole('main').getByRole('link', { name: link }).click(),
+    ]);
     await tab.getByRole('heading', { level: 1, name: title }).waitFor();
     await look(tab, link.replaceAll(' ', '-'), problems);
     await tab.close();
@@ -47,7 +50,7 @@ async function signUpAndSend() {
   };
 
   await page.goto(SITE, { waitUntil: 'networkidle' });
-  check((await page.getByText(/CNH|EAR|CEP/).count()) === 0, 'a página inicial não fala de carteira nem de CEP');
+  check((await page.getByText(/CNH|EAR/).count()) === 0, 'a página inicial não fala de carteira');
   await page.getByRole('button', { name: 'Abrir menu' }).click();
   await look(page, 'menu', problems);
   await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Dúvidas' }).click();
@@ -60,15 +63,32 @@ async function signUpAndSend() {
   check((await page.locator('#comecar').getByRole('alert').innerText()) === empty, 'o leitor de tela também ouve o que faltou');
   await page.getByLabel('WhatsApp com DDD').fill(person.whatsapp);
   await page.getByRole('button', { name: 'Começar cadastro' }).first().click();
+  const cep = page.getByLabel('Agora, o CEP de casa');
+  await cep.waitFor();
+  check(await cep.evaluate((input) => input === document.activeElement), 'depois do WhatsApp vem o CEP, com o cursor nele');
+  await look(page, 'capa-cep', problems);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  check((await page.locator('#campo-cep-erro').innerText()) === 'Digite o CEP com 8 números.', 'CEP vazio explica o que fazer');
+  await page.locator('#comecar').getByRole('button', { name: 'Voltar' }).click();
+  check(
+    (await page.getByLabel('WhatsApp com DDD').inputValue()).replace(/\D/g, '') === person.whatsapp,
+    'dá para voltar e o número continua lá',
+  );
+  await page.getByRole('button', { name: 'Começar cadastro' }).first().click();
+  await cep.fill(CEP);
+  await page.getByRole('button', { name: 'Continuar' }).click();
   await page.waitForURL('**/cadastro');
-  check((await page.getByText(/^\(\d\d\) 9\d{4}-\d{4}$/).innerText()).replace(/\D/g, '') === person.whatsapp, 'o WhatsApp segue para "Crie sua conta"');
+  check(await page.getByText('01310-100').isVisible(), 'o CEP segue para "Crie sua conta"');
+  check(
+    (await page.getByText(/^\(\d\d\) 9\d{4}-\d{4}$/).innerText()).replace(/\D/g, '') === person.whatsapp,
+    'o WhatsApp segue para "Crie sua conta"',
+  );
   await legalLinks(page);
 
   await page.getByRole('button', { name: 'Criar conta' }).click();
   await look(page, 'conta-com-erros', problems);
   check(await page.getByText(/^Falta acertar \d campos$/).isVisible(), 'conta vazia mostra o que falta');
-  check(await page.getByText('Escolha a cidade na lista.').first().isVisible(), 'a cidade é pedida aqui');
-  await pickCity(page, 'Cidade onde você quer trabalhar', 'sao paulo', 'São Paulo, SP');
+  check((await page.getByLabel('Cidade onde você quer trabalhar').count()) === 0, 'a cidade não é pedida: ela vem do CEP');
   await page.getByLabel('Nome completo').fill(person.name);
   await page.getByLabel('CPF').fill(person.cpf);
   await page.getByLabel('E-mail').fill(person.email);
@@ -78,7 +98,7 @@ async function signUpAndSend() {
   await look(page, 'conta', problems);
   await next('/painel', 'Criar conta');
   await page.getByRole('heading', { name: 'Sua conta está pronta' }).waitFor();
-  check(await page.getByText('Ainda não abrimos vagas em São Paulo, SP.').isVisible(), 'o painel mostra a cidade escolhida');
+  check(await page.getByText('Ainda não abrimos vagas em São Paulo, SP.').isVisible(), 'a cidade veio do CEP');
   const missing = page.getByRole('region', { name: 'Falta para ver vaga' });
   check(
     (await missing.getByRole('listitem').count()) === 6 && (await missing.getByRole('link').count()) === 1,
@@ -93,12 +113,18 @@ async function signUpAndSend() {
   await next('/cadastro/dados');
 
   check((await page.getByLabel('CPF').inputValue()).replace(/\D/g, '') === person.cpf, 'o CPF já vem da criação da conta');
-  check((await page.getByLabel(/CEP|Rua|Bairro/).count()) === 0, '"Seus dados" não pede endereço');
+  await page.waitForFunction(() => /Paulista/.test(document.getElementById('campo-address-street')?.value ?? ''));
+  check((await page.getByLabel('Bairro').inputValue()) === 'Bela Vista', 'rua, bairro e cidade já vêm do CEP da conta');
   await page.getByRole('link', { name: 'Voltar', exact: true }).click();
   await page.waitForURL('**/cadastro/funcao');
   await next('/cadastro/dados');
+  await page.waitForFunction(() => /Paulista/.test(document.getElementById('campo-address-street')?.value ?? ''));
   check(true, 'sair de "Seus dados" sem digitar nada não pergunta');
   await page.getByLabel('Data de nascimento').fill('05031995');
+  await page.getByRole('button', { name: 'Salvar e continuar' }).click();
+  await look(page, 'dados-sem-numero', problems);
+  check(await page.getByText('Digite o número. Se não tiver, escreva S/N.').first().isVisible(), 'sem o número da casa não passa');
+  await page.getByLabel('Número', { exact: true }).fill('1578');
   await look(page, 'dados', problems);
   await next('/cadastro/cnh-e-moto');
 

@@ -15,6 +15,14 @@ export const line = (min: number, max: number, message: string) =>
     .transform(tidy)
     .pipe(z.string().min(min, message).max(max, `Use no máximo ${max} letras.`));
 
+/** Texto livre que pode ficar vazio. Vazio vira nulo. */
+export const optionalLine = (max: number) =>
+  z
+    .string()
+    .nullish()
+    .transform((value) => tidy(value ?? '') || null)
+    .pipe(z.string().max(max, `Use no máximo ${max} letras.`).nullable());
+
 /** Texto com formato próprio: diz uma coisa quando está vazio e outra quando está errado, e guarda já limpo. */
 export const formatted = (empty: string, invalid: string, normalize: (value: string) => string | null) =>
   text(empty).transform((value, context) => {
@@ -63,6 +71,9 @@ export const mobile = formatted(
 export const cpf = formatted('Digite seu CPF.', 'Confira o CPF. Algum número não bate.', (value) =>
   isValidCpf(value) ? onlyDigits(value) : null,
 );
+
+const CEP_INVALID = 'Digite o CEP com 8 números.';
+export const cep = formatted(CEP_INVALID, CEP_INVALID, (value) => (onlyDigits(value).length === 8 ? onlyDigits(value) : null));
 
 export const fullName = formatted('Digite seu nome completo.', 'Digite nome e sobrenome, como estão no seu documento.', (value) => {
   const clean = tidy(value);

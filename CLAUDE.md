@@ -52,7 +52,7 @@ Está em `docs/design/sistema-visual.md`, com os motivos. O resumo do que **não
 - Botão não fica apagado: a pessoa toca e lê o que falta.
 - Número na tela diz o que é, a conta e de onde veio.
 - Botão principal é preto com texto amarelo. Sobre a faixa preta, tem só borda e texto amarelos (`onInk`).
-- CNH, EAR e curso só aparecem na etapa "CNH e moto" (RN-014). O cadastro não pede CEP nem endereço (ADR 0013).
+- CNH, EAR e curso só aparecem na etapa "CNH e moto" (RN-014). A conta pede o CEP, e "Seus dados" pede o endereço completo (RN-013, ADR 0014).
 - Amarelo é da marca. Situação tem cor própria, sempre com ícone e palavra.
 
 ## O que não existe ainda

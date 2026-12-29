@@ -14,7 +14,7 @@ export const PREVIEW = {
 export const INSTAGRAM = 'https://www.instagram.com/freeladelivery';
 
 /** Versões dos textos legais que a pessoa aceita. Precisam ser as mesmas de `api/src/domain/legal.ts`. */
-export const LEGAL_VERSION = '2026-12-29.2';
+export const LEGAL_VERSION = '2026-12-29.3';
 
 /** `number` já vem com o 55 na frente, como está no banco. */
 export const whatsappLink = (number: string, text: string): string => `https://wa.me/${number}?text=${encodeURIComponent(text)}`;

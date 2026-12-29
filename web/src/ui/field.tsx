@@ -75,8 +75,10 @@ export function FieldError({ id, children }: { id?: string; children: ReactNode 
   );
 }
 
+export const Optional = () => <span className="font-normal text-ink-2"> (opcional)</span>;
+
 /** Aviso conforme a resposta. Não é erro e não trava nada. */
-function Note({ children }: { children: ReactNode }) {
+export function Note({ children }: { children: ReactNode }) {
   return (
     <p className="flex items-start gap-1.5 text-small text-ink-2" role="status">
       <InfoIcon size={18} className="mt-px shrink-0" aria-hidden />

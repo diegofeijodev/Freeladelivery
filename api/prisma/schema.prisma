@@ -190,6 +190,12 @@ model Professional {
   functions       JobFunction[]      @default([])
   cpf             String?            @unique
   birthDate       DateTime?          @map("birth_date") @db.Date
+  cep             String?
+  street          String?
+  number          String?
+  complement      String?
+  district        String?
+  addressCityId   Int?               @map("address_city_id")
   /// Dia e turno juntos, como fri_dinner.
   availability    String[]           @default([])
   radiusKm        Int?               @map("radius_km")
@@ -206,7 +212,8 @@ model Professional {
 
   user        User            @relation("owner", fields: [userId], references: [id], onDelete: Cascade)
   decider     User?           @relation("decider", fields: [decidedBy], references: [id], onDelete: SetNull)
-  city        City            @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  city        City            @relation("work_city", fields: [cityId], references: [id], onDelete: Restrict)
+  addressCity City?           @relation("address_city", fields: [addressCityId], references: [id], onDelete: Restrict)
   courier     CourierProfile?
   documents   Document[]
 
@@ -286,8 +293,9 @@ model City {
   state      String @db.Char(2)
   searchName String @map("search_name")
 
-  professionals       Professional[]
-  restaurantInterests RestaurantInterest[]
+  professionals         Professional[]       @relation("work_city")
+  professionalAddresses Professional[]       @relation("address_city")
+  restaurantInterests   RestaurantInterest[]
 
   @@map("cities")
 }

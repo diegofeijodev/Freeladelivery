@@ -1,8 +1,8 @@
 /**
- * O que dá errado no celular de verdade: gesto de voltar, sessão que vence com o formulário aberto, internet que
+ * O que dá errado no celular de verdade: gesto de voltar, sessão que vence com o formulário aberto, CEP lento, internet que
  * para no meio do envio. Cria uma conta e exclui no fim.
  */
-import { SITE, check, createAccount, launch, look, makePerson, pdf, phone } from './apoio.mjs';
+import { SITE, check, fillAccount, launch, look, makePerson, pdf, phone, pickCity } from './apoio.mjs';
 
 const problems = [];
 const person = makePerson();
@@ -13,11 +13,10 @@ const save = (path) => Promise.all([page.waitForURL(`**${path}`), page.getByRole
 
 try {
   console.log(`Conta (${person.name})`);
-  await createAccount(page, person);
+  await cepDown();
   await page.goto(`${SITE}/cadastro/funcao`, { waitUntil: 'networkidle' });
   await page.getByRole('checkbox', { name: /Motoboy/ }).check();
-  await save('/cadastro/dados');
-  await field('Data de nascimento').fill('05031995');
+  await slowCep();
   await backGesture();
   await expiredSession();
   await brokenUpload();
@@ -32,12 +31,61 @@ try {
   await browser.close();
 }
 
+/** A API responde assim quando os serviços de CEP não respondem. Só a primeira resposta é fingida. */
+async function cepDown() {
+  console.log('Busca de CEP fora do ar ao criar a conta');
+  const message = 'Não descobrimos a cidade por este CEP. Escolha na lista.';
+  const headers = { 'access-control-allow-origin': SITE, 'access-control-allow-credentials': 'true' };
+  await page.route(
+    '**/v1/auth/signup',
+    (route) =>
+      route.fulfill({
+        status: 422,
+        headers,
+        json: { error: { code: 'VALIDATION_ERROR', message: 'Confira os campos marcados.', fields: { city_id: message } } },
+      }),
+    { times: 1 },
+  );
+  await fillAccount(page, person);
+  await page.getByText(message).first().waitFor();
+  await look(page, 'conta-sem-cep', problems);
+  await pickCity(page, 'Cidade onde você quer trabalhar', 'campinas', 'Campinas, SP');
+  await page.getByRole('button', { name: 'Criar conta' }).click();
+  await page.waitForURL('**/painel');
+  await page.getByText('Ainda não abrimos vagas em Campinas, SP.').waitFor();
+  check(true, 'sem a busca, a pessoa escolhe a cidade e a conta sai');
+}
+
+async function slowCep() {
+  console.log('CEP lento');
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route('**/v1/cep/*', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await save('/cadastro/dados');
+  await field('Data de nascimento').fill('05031995');
+  await page.getByRole('button', { name: 'Salvar e continuar' }).click();
+  const searching = page.getByText('Ainda procurando o endereço. Espere um instante.');
+  await searching.first().waitFor();
+  release();
+  await field('Rua').waitFor();
+  check((await searching.count()) === 0, 'o erro "Ainda procurando" some quando o endereço chega');
+  await page.unroute('**/v1/cep/*');
+  if (!(await field('Rua').inputValue())) await field('Rua').fill('Avenida Paulista');
+  if (!(await field('Bairro').inputValue())) await field('Bairro').fill('Bela Vista');
+  await field('Número').fill('100');
+}
+
 async function backGesture() {
   console.log('Gesto de voltar');
   await page.goBack();
   await page.waitForURL('**/cadastro/funcao');
   await save('/cadastro/dados');
+  await field('Rua').waitFor();
   check((await field('Data de nascimento').inputValue()) === '05/03/1995', 'o que foi digitado volta depois do gesto de voltar');
+  check((await field('Número').inputValue()) === '100', 'inclusive o endereço');
   await look(page, 'rascunho-de-volta', problems);
 
   await page.getByRole('link', { name: 'Voltar', exact: true }).click();
@@ -45,15 +93,25 @@ async function backGesture() {
   await page.waitForURL('**/cadastro/funcao');
   await save('/cadastro/dados');
   check((await field('Data de nascimento').inputValue()) === '', '"Sair sem salvar" descarta de verdade');
+  await field('Rua').waitFor();
+  await page.getByRole('link', { name: 'Voltar', exact: true }).click();
+  await page.waitForURL('**/cadastro/funcao');
+  check(true, 'endereço que veio sozinho não conta como mudança: sair não pergunta nada');
+  await save('/cadastro/dados');
 }
 
 async function expiredSession() {
   console.log('Sessão que vence com o formulário aberto');
   await field('Data de nascimento').fill('05031995');
+  await field('Rua').waitFor();
+  if (!(await field('Rua').inputValue())) await field('Rua').fill('Avenida Paulista');
+  if (!(await field('Bairro').inputValue())) await field('Bairro').fill('Bela Vista');
+  await field('Número').fill('250');
   await page.context().clearCookies();
   await page.getByRole('button', { name: 'Salvar e continuar' }).click();
   await signInAgain('/cadastro/dados');
-  check((await field('Data de nascimento').inputValue()) === '05/03/1995', 'depois de entrar de novo, o que foi digitado continua lá');
+  await field('Rua').waitFor();
+  check((await field('Número').inputValue()) === '250', 'depois de entrar de novo, o que foi digitado continua lá');
   await save('/cadastro/cnh-e-moto');
 }
 

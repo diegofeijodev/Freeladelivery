@@ -136,15 +136,24 @@ export const registrationSchema = z.object({
     whatsapp: z.string(),
     email: z.string(),
     cpf: z.string().nullable(),
+    cep: z.string().nullable(),
     city,
     whatsapp_opt_in: z.boolean(),
   }),
   functions: z.array(functionCode),
-  /** Nulo até a etapa "Seus dados" ser salva. Antes disso, o CPF está em `account`. */
+  /** Nulo até a etapa "Seus dados" ser salva. Antes disso, o CPF e o CEP estão em `account`. */
   personal: z
     .object({
       cpf: z.string(),
       birth_date: z.string(),
+      address: z.object({
+        cep: z.string(),
+        street: z.string(),
+        number: z.string(),
+        complement: z.string().nullable(),
+        district: z.string(),
+        city,
+      }),
     })
     .nullable(),
   license: z

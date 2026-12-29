@@ -8,6 +8,7 @@ import { SESSION_COOKIE } from '../../src/common/auth/session.service';
 import { loadEnv } from '../../src/common/config/env';
 import { PrismaService } from '../../src/common/database/prisma.service';
 import { hashPassword } from '../../src/common/auth/password';
+import { CEP_LOOKUP, CepUnavailable } from '../../src/ports/cep-lookup';
 import { MAILER } from '../../src/ports/mailer';
 import { TEST_DATABASE_URL, TEST_STORAGE, WEB } from './env';
 
@@ -58,9 +59,19 @@ export class Server {
     const routes: { method: string; url: string }[] = [];
     const mailer = { canDeliver: true, sendPasswordReset: async (to: string, link: string) => void server.mails.push({ to, link }) };
     Object.defineProperty(mailer, 'canDeliver', { get: () => server.mailerWorks });
+    const cep = {
+      find: async (value: string) => {
+        if (value === '00000000') return null;
+        if (value === '99999999') throw new CepUnavailable();
+        const cities: Record<string, number> = { '11111111': 1234567, '13201002': 3525904 };
+        return { cep: value, street: 'Praça da Sé', district: 'Sé', cityId: cities[value] ?? 3550308 };
+      },
+    };
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(MAILER)
       .useValue(mailer)
+      .overrideProvider(CEP_LOOKUP)
+      .useValue(cep)
       .compile();
     const adapter = createAdapter(env);
     adapter.getInstance().addHook('onRoute', ({ method, url }: RouteOptions) => {

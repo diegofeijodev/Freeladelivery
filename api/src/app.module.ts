@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { DiskDocumentStorage } from './adapters/disk-document-storage';
+import { HttpCepLookup } from './adapters/http-cep-lookup';
 import { LogMailer } from './adapters/log-mailer';
 import { SessionGuard } from './common/auth/session.guard';
 import { SessionService } from './common/auth/session.service';
@@ -16,6 +17,7 @@ import { PricingModule } from './modules/pricing/pricing.module';
 import { RegistrationModule } from './modules/registration/registration.module';
 import { RestaurantsModule } from './modules/restaurants/restaurants.module';
 import { StaffModule } from './modules/staff/staff.module';
+import { CEP_LOOKUP } from './ports/cep-lookup';
 import { DOCUMENT_STORAGE } from './ports/document-storage';
 import { MAILER } from './ports/mailer';
 
@@ -27,9 +29,10 @@ import { MAILER } from './ports/mailer';
     PrismaService,
     SessionService,
     { provide: DOCUMENT_STORAGE, inject: [ENV], useFactory: (env: Env) => new DiskDocumentStorage(env.STORAGE_DIR) },
+    { provide: CEP_LOOKUP, useFactory: () => new HttpCepLookup() },
     { provide: MAILER, inject: [ENV], useFactory: (env: Env) => new LogMailer(env.NODE_ENV === 'development') },
   ],
-  exports: [ENV, PrismaService, SessionService, DOCUMENT_STORAGE, MAILER],
+  exports: [ENV, PrismaService, SessionService, DOCUMENT_STORAGE, CEP_LOOKUP, MAILER],
 })
 export class CommonModule {}
 

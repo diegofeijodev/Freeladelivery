@@ -3,68 +3,99 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { isMobile } from '@/lib/checks';
-import { maskPhone } from '@/lib/masks';
-import { Button, TextLink } from '@/ui/button';
+import { digits, maskCep, maskPhone } from '@/lib/masks';
+import { CEP_SHORT } from '@/lib/rules';
+import { Button, TextButton, TextLink } from '@/ui/button';
 import { Field, TextInput, fieldId } from '@/ui/field';
-import { saveSignupWhatsapp, signupWhatsapp } from './signup-draft';
+import { saveSignupDraft, signupDraft } from './signup-draft';
 
-export const START_FIELD = fieldId('whatsapp');
+type Ask = 'whatsapp' | 'cep';
 
-/** O único campo da capa. Nada vai para o servidor aqui: a conta só nasce em "Crie sua conta". */
+const errorOf = (ask: Ask, typed: string): string | undefined => {
+  if (ask === 'cep') return digits(typed).length === 8 ? undefined : CEP_SHORT;
+  if (!typed) return 'Digite seu WhatsApp com DDD.';
+  return isMobile(typed) ? undefined : 'Confira o WhatsApp. Ele tem DDD e 9 números, como (11) 98765-4321.';
+};
+
+/** Uma pergunta por vez, no mesmo lugar da capa. Nada vai para o servidor aqui: a conta só nasce em "Crie sua conta". */
 export function StartForm() {
   const router = useRouter();
-  const [whatsapp, setWhatsapp] = useState(() => signupWhatsapp() ?? '');
+  const [typed, setTyped] = useState(() => signupDraft() ?? { whatsapp: '', cep: '' });
+  const [ask, setAsk] = useState<Ask>('whatsapp');
+  /** Trocou de pergunta: o cursor vai junto. Na abertura da página, não. */
+  const [moved, setMoved] = useState(false);
   const [shown, setShown] = useState(false);
   const [announced, setAnnounced] = useState('');
-  const error = !whatsapp
-    ? 'Digite seu WhatsApp com DDD.'
-    : isMobile(whatsapp)
-      ? undefined
-      : 'Confira o WhatsApp. Ele tem DDD e 9 números, como (11) 98765-4321.';
+  const error = errorOf(ask, typed[ask]);
 
+  const go = (next: Ask) => {
+    setAsk(next);
+    setMoved(true);
+    setShown(false);
+    setAnnounced('');
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setShown(true);
     if (error) {
+      setShown(true);
       // Com "Ir" no teclado o foco já está no campo, e o leitor de tela não diria nada.
       setAnnounced(error);
-      return document.getElementById(START_FIELD)?.focus();
+      return document.getElementById(fieldId(ask))?.focus();
     }
-    saveSignupWhatsapp(whatsapp);
+    if (ask === 'whatsapp') return go('cep');
+    saveSignupDraft(typed);
     router.push('/cadastro');
   };
+  const input = {
+    enterKeyHint: 'go',
+    autoFocus: moved,
+    value: typed[ask],
+    onChange: (event) => {
+      setTyped({ ...typed, [ask]: event.target.value });
+      setAnnounced('');
+    },
+    onBlur: () => typed[ask] && setShown(true),
+  } satisfies Partial<Parameters<typeof TextInput>[0]>;
 
   return (
     <form id="comecar" onSubmit={submit} noValidate className="w-full max-w-[500px]">
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Field name="whatsapp" label="Seu WhatsApp com DDD" error={shown ? error : undefined} className="min-w-0 flex-1">
-          <TextInput
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            enterKeyHint="go"
-            prefix="+55"
-            mask={maskPhone}
-            value={whatsapp}
-            onChange={(event) => {
-              setWhatsapp(event.target.value);
-              setAnnounced('');
-            }}
-            onBlur={() => whatsapp && setShown(true)}
-          />
+        <Field
+          key={ask}
+          name={ask}
+          label={ask === 'whatsapp' ? 'Seu WhatsApp com DDD' : 'Agora, o CEP de casa'}
+          error={shown ? error : undefined}
+          className="min-w-0 flex-1"
+        >
+          {ask === 'whatsapp' ? (
+            <TextInput type="tel" inputMode="tel" autoComplete="tel" prefix="+55" mask={maskPhone} {...input} />
+          ) : (
+            <TextInput inputMode="numeric" autoComplete="postal-code" mask={maskCep} {...input} />
+          )}
         </Field>
         {/* 2rem é a altura do rótulo com o espaço: o botão fica na linha do campo, com ou sem erro embaixo. */}
         <Button type="submit" className="sm:mt-8 sm:self-start">
-          Começar cadastro
+          {ask === 'whatsapp' ? 'Começar cadastro' : 'Continuar'}
         </Button>
       </div>
       <span role="alert" className="sr-only">
         {announced}
       </span>
-      <p className="mt-3">Cadastro aberto. As vagas abrem depois, cidade por cidade.</p>
-      <TextLink href="/entrar" className="mt-4 sm:hidden">
-        Já tenho conta
-      </TextLink>
+      {ask === 'whatsapp' ? (
+        <>
+          <p className="mt-3">Cadastro aberto. As vagas abrem depois, cidade por cidade.</p>
+          <TextLink href="/entrar" className="mt-4 sm:hidden">
+            Já tenho conta
+          </TextLink>
+        </>
+      ) : (
+        <>
+          <p className="mt-3">É por ele que sabemos a sua cidade. Depois faltam nome, CPF, e-mail e senha.</p>
+          <TextButton className="mt-4" onClick={() => go('whatsapp')}>
+            Voltar
+          </TextButton>
+        </>
+      )}
     </form>
   );
 }
@@ -73,13 +104,11 @@ export function StartForm() {
 export function StartAgain() {
   const go = () => {
     const form = document.getElementById('comecar') as HTMLFormElement | null;
-    const field = document.getElementById(START_FIELD) as HTMLInputElement | null;
+    const field = form?.querySelector('input');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (field?.value) form?.requestSubmit();
-    else {
-      form?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-      field?.focus({ preventScroll: true });
-    }
+    form?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    form?.querySelector('input')?.focus({ preventScroll: true });
   };
   return (
     <Button className="w-full sm:w-auto" onClick={go}>
