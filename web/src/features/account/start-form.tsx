@@ -2,67 +2,56 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import type { City } from '@/features/places/city';
-import { CityInput } from '@/features/places/city-input';
 import { isMobile } from '@/lib/checks';
 import { maskPhone } from '@/lib/masks';
-import { CITY_EMPTY } from '@/lib/rules';
 import { Button, TextLink } from '@/ui/button';
 import { Field, TextInput, fieldId } from '@/ui/field';
-import { saveSignupDraft, signupDraft } from './signup-draft';
+import { saveSignupWhatsapp, signupWhatsapp } from './signup-draft';
 
 export const START_FIELD = fieldId('whatsapp');
 
-/** Os dois campos da página inicial. Nada vai para o servidor aqui: a conta só nasce em "Crie sua conta". */
+/** O único campo da capa. Nada vai para o servidor aqui: a conta só nasce em "Crie sua conta". */
 export function StartForm() {
   const router = useRouter();
-  const [whatsapp, setWhatsapp] = useState(() => signupDraft()?.whatsapp ?? '');
-  const [city, setCity] = useState<City | null>(() => signupDraft()?.city ?? null);
-  const [shown, setShown] = useState({ whatsapp: false, city: false });
-
-  const errors = {
-    whatsapp: !whatsapp
-      ? 'Digite seu WhatsApp com DDD.'
-      : isMobile(whatsapp)
-        ? undefined
-        : 'Confira o WhatsApp. Ele tem DDD e 9 números, como (11) 98765-4321.',
-    city: city ? undefined : CITY_EMPTY,
-  };
+  const [whatsapp, setWhatsapp] = useState(() => signupWhatsapp() ?? '');
+  const [shown, setShown] = useState(false);
+  const error = !whatsapp
+    ? 'Digite seu WhatsApp com DDD.'
+    : isMobile(whatsapp)
+      ? undefined
+      : 'Confira o WhatsApp. Ele tem DDD e 9 números, como (11) 98765-4321.';
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setShown({ whatsapp: true, city: true });
-    if (errors.whatsapp || !city) return document.getElementById(fieldId(errors.whatsapp ? 'whatsapp' : 'city'))?.focus();
-    saveSignupDraft({ whatsapp, city });
+    setShown(true);
+    if (error) return document.getElementById(START_FIELD)?.focus();
+    saveSignupWhatsapp(whatsapp);
     router.push('/cadastro');
   };
 
   return (
-    <form id="comecar" onSubmit={submit} noValidate className="flex w-full max-w-[480px] scroll-mt-4 flex-col gap-5">
-      <Field name="whatsapp" label="WhatsApp com DDD" error={shown.whatsapp ? errors.whatsapp : undefined}>
-        <TextInput
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          prefix="+55"
-          mask={maskPhone}
-          value={whatsapp}
-          onChange={(event) => setWhatsapp(event.target.value)}
-          onBlur={() => whatsapp && setShown((s) => ({ ...s, whatsapp: true }))}
-        />
-      </Field>
-      <Field
-        name="city"
-        label="Cidade onde você quer trabalhar"
-        hint="Escreva as primeiras letras e escolha na lista."
-        error={shown.city ? errors.city : undefined}
-      >
-        <CityInput value={city} onChange={setCity} />
-      </Field>
-      <Button type="submit" className="mt-1 w-full">
-        Começar cadastro
-      </Button>
-      <TextLink href="/entrar" className="self-start">
+    <form id="comecar" onSubmit={submit} noValidate className="w-full max-w-[500px]">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Field name="whatsapp" label="Seu WhatsApp com DDD" error={shown ? error : undefined} className="min-w-0 flex-1">
+          <TextInput
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            enterKeyHint="go"
+            prefix="+55"
+            mask={maskPhone}
+            value={whatsapp}
+            onChange={(event) => setWhatsapp(event.target.value)}
+            onBlur={() => whatsapp && setShown(true)}
+          />
+        </Field>
+        {/* 2rem é a altura do rótulo com o espaço: o botão fica na linha do campo, com ou sem erro embaixo. */}
+        <Button type="submit" className="sm:mt-8 sm:self-start">
+          Começar cadastro
+        </Button>
+      </div>
+      <p className="mt-3">Cadastro aberto. As vagas abrem depois, cidade por cidade.</p>
+      <TextLink href="/entrar" className="mt-4 sm:hidden">
         Já tenho conta
       </TextLink>
     </form>

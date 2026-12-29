@@ -50,10 +50,10 @@ export function SiteHeader({ links, action = SIGNUP }: { links: NavItem[]; actio
       onBlur={({ currentTarget, relatedTarget }) => relatedTarget && !currentTarget.contains(relatedTarget) && setOpen(false)}
       className="site-header sticky top-0 z-30 border-b border-line bg-paper"
     >
-      <div className="wrap flex h-16 items-center justify-between gap-4">
+      <div className="wrap flex h-16 items-center justify-between gap-4 lg:h-18">
         <div className="flex items-center gap-4">
           <Link href="/" className="tap block shrink-0">
-            <Logo className="h-7 w-auto sm:h-8" />
+            <Logo className="h-7 w-auto sm:h-8 lg:h-9" />
           </Link>
           {help.byWhatsapp && (
             <a href={help.href} target="_blank" rel="noreferrer" aria-label="Falar com a equipe no WhatsApp" className="tap max-xl:hidden">

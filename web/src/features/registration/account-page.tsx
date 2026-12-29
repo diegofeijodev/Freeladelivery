@@ -61,7 +61,7 @@ export function AccountPage({ registration, fromReview }: { registration: Regist
         <Field name="name" label="Nome completo" hint="Como está no seu documento." error={errorOf('name')}>
           <TextInput autoComplete="name" autoCapitalize="words" maxLength={120} {...register('name')} />
         </Field>
-        <Field name="whatsapp" label="WhatsApp com DDD" hint="É por ele que a equipe fala com você." error={errorOf('whatsapp')}>
+        <Field name="whatsapp" label="Seu WhatsApp com DDD" hint="É por ele que a equipe fala com você." error={errorOf('whatsapp')}>
           <TextInput type="tel" inputMode="tel" autoComplete="tel" prefix="+55" mask={maskPhone} {...register('whatsapp')} />
         </Field>
         <Field name="email" label="E-mail" hint="Serve para entrar na sua conta." error={errorOf('email')}>

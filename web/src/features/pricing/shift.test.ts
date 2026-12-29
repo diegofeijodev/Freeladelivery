@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EXAMPLE, bandLabel, shiftTotals } from './shift';
+import { bandLabel, countDeliveries, exampleCounts, shiftTotals } from './shift';
 
 const PRICING = {
   shift_hours: 6,
@@ -16,13 +16,18 @@ const PRICING = {
 
 describe('conta do turno', () => {
   it('dá os números do protótipo: R$ 138,00 para o motoboy e R$ 152,75 do restaurante', () => {
-    expect(shiftTotals(PRICING, EXAMPLE)).toEqual({
+    expect(shiftTotals(PRICING, exampleCounts(PRICING.bands))).toEqual({
       perBand: [3500, 1400, 900],
       deliveries: 5800,
       courier: 13800,
       fees: 1475,
       restaurant: 15275,
     });
+  });
+  it('o exemplo acompanha as faixas que a equipe publicar', () => {
+    const band = { max_km: 4, cents: 500 };
+    expect([1, 3, 4].map((n) => countDeliveries(exampleCounts(Array(n).fill(band))))).toEqual(['7 entregas', '10 entregas', '10 entregas']);
+    expect(countDeliveries([1])).toBe('1 entrega');
   });
   it('sem entrega nenhuma, fica só a chegada', () => {
     expect(shiftTotals(PRICING, []).courier).toBe(8000);

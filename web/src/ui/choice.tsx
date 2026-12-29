@@ -131,7 +131,7 @@ export function Stepper({
   id?: string;
 }) {
   const set = (next: number) => onChange(Math.min(max, Math.max(0, next)));
-  const button = 'grid size-11 place-items-center rounded-sm border-[1.5px] border-line-field text-xl active:bg-fill';
+  const button = 'grid size-11 place-items-center rounded-md border-2 border-ink text-xl active:bg-fill';
   return (
     <div className="inline-flex items-center gap-1" role="group" aria-label={label}>
       <button type="button" className={button} onClick={() => set(value - 1)} aria-label={`Menos: ${label}`}>

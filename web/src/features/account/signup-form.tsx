@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { z } from 'zod';
 import { useFlash } from '@/app/providers';
-import { cityLabel, type City } from '@/features/places/city';
+import type { City } from '@/features/places/city';
 import { CityInput } from '@/features/places/city-input';
 import { homePath } from '@/features/registration/steps';
 import { StepFrame } from '@/features/registration/step-frame';
@@ -22,7 +22,7 @@ import { PasswordInput } from '@/ui/password-input';
 import { SupportButton } from '@/ui/support-button';
 import { rememberIdentifier } from './identifier';
 import { signedInSchema, useEnter, useMe } from './session';
-import { saveSignupDraft, signupDraft, signupSource } from './signup-draft';
+import { saveSignupWhatsapp, signupSource, signupWhatsapp } from './signup-draft';
 
 const schema = z.object({
   whatsapp: mobileRule,
@@ -40,7 +40,7 @@ export function SignupForm() {
   const me = useMe();
   const enter = useEnter();
   const { say } = useFlash();
-  const [draft] = useState(signupDraft);
+  const [draft] = useState(signupWhatsapp);
   const [editing, setEditing] = useState(!draft);
 
   useEffect(() => {
@@ -51,8 +51,8 @@ export function SignupForm() {
     schema,
     rename: { city_id: 'city', accepted_terms_version: 'terms', accepted_privacy_version: 'terms' },
     defaultValues: {
-      whatsapp: draft?.whatsapp ?? '',
-      city: (draft?.city ?? null) as City | null,
+      whatsapp: draft ?? '',
+      city: null as City | null,
       name: '',
       cpf: '',
       email: '',
@@ -81,8 +81,8 @@ export function SignupForm() {
     },
   });
   const { register, control, errorOf } = form;
-  // O número ou a cidade do resumo deu erro: abre os dois campos, e eles ficam. Fechar ao corrigir mostraria o dado antigo.
-  if (!editing && (errorOf('whatsapp') ?? errorOf('city'))) setEditing(true);
+  // O número do resumo deu erro: abre o campo, e ele fica. Fechar ao corrigir mostraria o número antigo.
+  if (!editing && errorOf('whatsapp')) setEditing(true);
   const goLogin = (value: string) => () => rememberIdentifier(value);
   const taken = (message: string | undefined) => message?.includes('já tem cadastro');
 
@@ -96,20 +96,18 @@ export function SignupForm() {
         <ErrorSummary summary={form.summary} />
         {!editing && draft ? (
           <div>
-            <div className="flex items-end justify-between gap-4 rounded-md bg-fill p-4">
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                <dt className="text-ink-2">WhatsApp</dt>
-                <dd className="font-semibold">{maskPhone(draft.whatsapp)}</dd>
-                <dt className="text-ink-2">Cidade</dt>
-                <dd className="min-w-0 font-semibold">{cityLabel(draft.city)}</dd>
-              </dl>
+            <div className="flex items-center justify-between gap-4 rounded-md bg-fill p-4">
+              <p>
+                <span className="mr-4 text-ink-2">WhatsApp</span>
+                <span className="font-semibold">{maskPhone(draft)}</span>
+              </p>
               <TextButton onClick={() => setEditing(true)}>Mudar</TextButton>
             </div>
             <p className="mt-2 text-small text-ink-2">É por este número que a equipe fala com você. Confira se está certo.</p>
           </div>
         ) : (
           <>
-            <Field name="whatsapp" label="WhatsApp com DDD" hint="É por ele que a equipe fala com você." error={errorOf('whatsapp')}>
+            <Field name="whatsapp" label="Seu WhatsApp com DDD" hint="É por ele que a equipe fala com você." error={errorOf('whatsapp')}>
               <TextInput type="tel" inputMode="tel" autoComplete="tel" prefix="+55" mask={maskPhone} {...register('whatsapp')} />
             </Field>
             {taken(errorOf('whatsapp')) && (
@@ -117,20 +115,20 @@ export function SignupForm() {
                 Entrar
               </TextLink>
             )}
-            <Field
-              name="city"
-              label="Cidade onde você quer trabalhar"
-              hint="Escreva as primeiras letras e escolha na lista."
-              error={errorOf('city')}
-            >
-              <Controller
-                control={control}
-                name="city"
-                render={({ field }) => <CityInput value={field.value} onChange={field.onChange} onBlur={field.onBlur} />}
-              />
-            </Field>
           </>
         )}
+        <Field
+          name="city"
+          label="Cidade onde você quer trabalhar"
+          hint="Escreva as primeiras letras e escolha na lista."
+          error={errorOf('city')}
+        >
+          <Controller
+            control={control}
+            name="city"
+            render={({ field }) => <CityInput value={field.value} onChange={field.onChange} onBlur={field.onBlur} />}
+          />
+        </Field>
         <Field name="name" label="Nome completo" hint="Como está no seu documento." error={errorOf('name')}>
           <TextInput autoComplete="name" autoCapitalize="words" maxLength={120} {...register('name')} />
         </Field>
@@ -178,7 +176,7 @@ export function SignupForm() {
         <Button type="submit" busy={form.busy} busyLabel="Criando sua conta" className="w-full sm:w-auto sm:self-start">
           Criar conta
         </Button>
-        <TextLink href="/entrar" className="self-start" onClick={() => saveSignupDraft(null)}>
+        <TextLink href="/entrar" className="self-start" onClick={() => saveSignupWhatsapp(null)}>
           Já tenho conta
         </TextLink>
       </form>

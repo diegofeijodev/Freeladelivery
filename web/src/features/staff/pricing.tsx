@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { TicketCut, TicketPaper, TicketRow } from '@/features/pricing/shift-ticket';
-import { EXAMPLE, bandLabel, shiftTotals, type PricingValues } from '@/features/pricing/shift';
+import { ShiftCard, ShiftLine, ShiftRow, ShiftTotal } from '@/features/pricing/shift-calculator';
+import { bandLabel, countDeliveries, exampleCounts, shiftTotals, type PricingValues } from '@/features/pricing/shift';
 import { ApiError, api } from '@/lib/api';
 import { clock, fullDay } from '@/lib/dates';
 import { digits } from '@/lib/masks';
@@ -336,35 +336,30 @@ function Editor({ current, onPublished, onReload }: EditorProps) {
 /** O mesmo turno de exemplo do site, calculado com o que está digitado. */
 function Example({ values, current }: { values: PricingValues | null; current: PricingVersion }) {
   const shown = values ?? current;
-  const counts = shown.bands.map((_, i) => EXAMPLE[i] ?? 0);
+  const counts = exampleCounts(shown.bands);
   const totals = shiftTotals(shown, counts);
-  const before = shiftTotals(
-    current,
-    current.bands.map((_, i) => EXAMPLE[i] ?? 0),
-  );
+  const before = shiftTotals(current, exampleCounts(current.bands));
   return (
     <section aria-label="Exemplo" data-surface="brand" className="rounded-card bg-brand p-5 lg:sticky lg:top-6">
       <h2 className="type-subheading mb-3">Exemplo com estes valores</h2>
-      <TicketPaper>
-        <TicketRow label={`Chegada, turno de ${shown.shift_hours} horas`} value={brl(shown.arrival_cents)} />
+      <ShiftCard>
+        <ShiftRow label={`Chegada, turno de ${shown.shift_hours} horas`} value={brl(shown.arrival_cents)} />
         {shown.bands.map(
           (_, i) =>
             counts[i] !== 0 && (
-              <TicketRow
+              <ShiftRow
                 key={i}
-                label={`${counts[i]} ${counts[i] === 1 ? 'entrega' : 'entregas'}, ${bandLabel(shown.bands, i).toLowerCase()}`}
+                label={`${countDeliveries([counts[i] ?? 0])}, ${bandLabel(shown.bands, i).toLowerCase()}`}
                 value={brl(totals.perBand[i] ?? 0)}
               />
             ),
         )}
-        <TicketCut />
-        <TicketRow strong label="Motoboy recebe" value={brl(totals.courier)} />
-        <TicketRow label="Taxas" value={brl(totals.fees)} />
-        <TicketCut />
-        <p>Restaurante paga</p>
-        <p className="type-number">{brl(totals.restaurant)}</p>
-      </TicketPaper>
-      <p className="mt-3 px-4 text-small text-ink-2" aria-live="polite">
+        <ShiftLine />
+        <ShiftRow strong label="Motoboy recebe" value={brl(totals.courier)} />
+        <ShiftRow label="Taxas" value={brl(totals.fees)} />
+        <ShiftTotal label="Restaurante paga" cents={totals.restaurant} />
+      </ShiftCard>
+      <p className="mt-3 text-small text-ink-2" aria-live="polite">
         {values
           ? `Antes: ${brl(before.restaurant)}. Agora: ${brl(totals.restaurant)}. Taxas = aplicativo + Pix + seguro.`
           : 'Algum valor está incompleto. O exemplo mostra os valores que estão no ar.'}

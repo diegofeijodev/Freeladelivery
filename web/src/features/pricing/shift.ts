@@ -17,7 +17,7 @@ export type PricingValues = Omit<Pricing, 'version' | 'published_at'>;
 
 export const fetchPricing = () => api('/v1/pricing', pricingSchema);
 
-/** No servidor, sem guardar: valor novo publicado pela equipe aparece na próxima visita. Sem resposta, a página abre sem a comanda. */
+/** No servidor, sem guardar: valor novo publicado pela equipe aparece na próxima visita. Sem resposta, a página abre sem o exemplo. */
 export async function pricingForPage(): Promise<Pricing | null> {
   try {
     const response = await fetch(`${API_URL}/v1/pricing`, { cache: 'no-store', signal: AbortSignal.timeout(2500) });
@@ -27,8 +27,15 @@ export async function pricingForPage(): Promise<Pricing | null> {
   }
 }
 
-/** Entregas de exemplo com que a comanda começa, da faixa mais perto para a mais longe. */
-export const EXAMPLE = [7, 2, 1];
+/** Entregas do turno de exemplo, da faixa mais perto para a mais longe. Faixa a mais começa em zero. */
+const EXAMPLE = [7, 2, 1];
+export const exampleCounts = (bands: PricingValues['bands']): number[] => bands.map((_, i) => EXAMPLE[i] ?? 0);
+
+/** "10 entregas", "1 entrega". */
+export const countDeliveries = (counts: readonly number[]): string => {
+  const total = counts.reduce((a, b) => a + b, 0);
+  return `${total} ${total === 1 ? 'entrega' : 'entregas'}`;
+};
 
 /** Motoboy recebe chegada mais entregas. O restaurante paga isso mais as taxas. */
 export function shiftTotals(pricing: PricingValues, counts: readonly number[]) {

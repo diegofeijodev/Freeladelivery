@@ -3,13 +3,15 @@ import Link from 'next/link';
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from 'react';
 import { ArrowLeftIcon, CircleNotchIcon } from './icons';
 
-type Tone = 'primary' | 'secondary' | 'danger';
+type Tone = 'primary' | 'secondary' | 'danger' | 'onInk';
 type Size = 'normal' | 'compact';
 
 const TONE: Record<Tone, string> = {
-  primary: 'bg-ink text-paper active:bg-ink-top',
+  primary: 'bg-ink text-brand active:bg-ink-top',
   secondary: 'border-[1.5px] border-line-field bg-paper text-ink active:bg-fill',
   danger: 'bg-danger text-paper active:opacity-90',
+  /** Sobre a faixa preta. */
+  onInk: 'border-2 border-brand text-brand active:bg-ink-top',
 };
 
 export const buttonClass = (tone: Tone = 'primary', size: Size = 'normal', className?: string) =>

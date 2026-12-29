@@ -34,12 +34,11 @@ export const newPasswordRule = z.string().superRefine((value, context) => {
         : null;
   if (message) context.addIssue({ code: z.ZodIssueCode.custom, message });
 });
-export const CITY_EMPTY = 'Escolha a cidade na lista.';
 export const cityRule = z
   .object({ id: z.number(), name: z.string(), state: z.string() })
   .nullable()
   .superRefine((value, context) => {
-    if (!value) context.addIssue({ code: z.ZodIssueCode.custom, message: CITY_EMPTY });
+    if (!value) context.addIssue({ code: z.ZodIssueCode.custom, message: 'Escolha a cidade na lista.' });
   });
 /**
  * Opção obrigatória que começa sem nada escolhido. Feita com regra própria, e não com `z.enum`: a falha do enum interrompe a

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { pricingForPage } from '@/features/pricing/shift';
-import { ShiftTicketSection } from '@/features/pricing/shift-ticket';
+import { ShiftCalculator } from '@/features/pricing/shift-calculator';
 import { InterestForm } from '@/features/restaurants/interest-form';
 import { PREVIEW } from '@/lib/site';
 import { buttonClass } from '@/ui/button';
@@ -25,7 +25,7 @@ export default async function RestaurantsPage() {
     <>
       <SiteHeader links={LINKS} action={{ href: '#contato', label: 'Deixar contato' }} />
       <div data-surface="brand" className="bg-brand">
-        <div className="wrap grid gap-14 pt-8 pb-16 lg:grid-cols-[minmax(0,34rem)_27rem] lg:justify-between lg:pt-10 lg:pb-24">
+        <div className="wrap grid gap-14 pt-8 pb-16 lg:grid-cols-[minmax(0,32rem)_minmax(0,32.5rem)] lg:justify-between lg:pt-10 lg:pb-24">
           <div>
             <h1 className="type-display">Motoboy por turno para o seu delivery</h1>
             <p className="type-lead mt-5 mb-8 max-w-[30rem]">
@@ -35,9 +35,15 @@ export default async function RestaurantsPage() {
               Deixar meu contato
             </a>
           </div>
-          <div id="custo">
-            <ShiftTicketSection initial={pricing} audience="restaurant" title="Quanto custa um turno" />
-          </div>
+          <section aria-labelledby="custo">
+            <h2 id="custo" className="type-heading mb-4">
+              Quanto custa um turno
+            </h2>
+            <ShiftCalculator initial={pricing} audience="restaurant" />
+            <p className="mt-3 text-small text-ink-2">
+              É uma simulação. O valor final depende de quantos motoboys e de quantas entregas houver no turno.
+            </p>
+          </section>
         </div>
       </div>
       <main id="contato" className="wrap grid gap-10 py-16 lg:grid-cols-[20rem_minmax(0,42rem)] lg:justify-between lg:py-24">
