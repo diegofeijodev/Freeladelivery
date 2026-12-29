@@ -12,7 +12,8 @@ compose exec -T postgres pg_restore --list <"$dump" >/dev/null || { echo "A cóp
 
 # Quem pediu para sair depois da cópia volta com ela. Guarda os ids para avisar no fim.
 sql() { compose exec -T postgres psql -U delivery -d delivery -Atc "$1" </dev/null; }
-gone=$(sql "SELECT string_agg(DISTINCT subject_id::text, ',') FROM audit_events WHERE action IN ('account_deleted', 'restaurant_deleted')")
+gone=$(sql "SELECT string_agg(DISTINCT subject_id::text, ',') FROM audit_events WHERE action IN ('account_deleted', 'restaurant_deleted')") ||
+  { gone=; echo "AVISO: não consegui ler quem já tinha saído. Depois, confira na cópia antes-da-volta e apague de novo."; }
 compose stop api
 # O que está no ar agora fica guardado ao lado, para o caso de a cópia ser a errada.
 compose exec -T postgres pg_dump -U delivery -d delivery -Fc </dev/null >"backups/delivery-$(date -u +%Y%m%d-%H%M%S)-antes-da-volta.dump"

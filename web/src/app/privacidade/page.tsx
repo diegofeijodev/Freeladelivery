@@ -168,11 +168,12 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           A exclusão pela conta não alcança as conversas que você teve com a equipe por WhatsApp e por e-mail, nem as listas que a equipe
-          baixou para trabalhar, com nome, contato, cidade e situação do cadastro. Para apagarmos também, escreva para <MailLink />.
+          baixou para trabalhar, com nome, contato, cidade, funções, horários, distância, categoria e validade da CNH e situação do
+          cadastro. Para pedir que a equipe apague isso também, escreva para <MailLink />.
         </p>
         <p>
-          O contato de restaurante fica guardado até alguém do restaurante pedir para apagar. O registro de uso do site não tem o seu nome,
-          e a parte mais antiga é apagada conforme ele cresce.
+          O contato de restaurante fica guardado até alguém do restaurante pedir para apagar. No registro de uso do site, a parte mais
+          antiga é apagada conforme ele cresce.
         </p>
       </>
     ),
