@@ -1,24 +1,116 @@
 'use client';
 
+import clsx from 'clsx';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Helmet, Logo } from '@/brand/logo';
 import { useLogout } from '@/features/account/session';
-import { TextButton, TextLink } from './button';
+import { support } from '@/lib/site';
+import { ButtonLink, TextButton, TextLink } from './button';
 import { OfflineBanner } from './feedback';
+import { ListIcon, WhatsappLogoIcon, XIcon } from './icons';
 
-/** Cabeçalho das páginas abertas. Fica dentro da área amarela da página. */
-export function SiteHeader({ other }: { other: { href: string; label: string } }) {
+const SIGNUP = { href: '/cadastro', label: 'Cadastre-se' };
+const HELP_TEXT = 'Oi, vim pelo site do Freela Delivery.';
+const NAV_LINK = 'tap whitespace-nowrap font-semibold underline-offset-4 hover:underline';
+
+interface NavItem {
+  href: string;
+  label: string;
+}
+
+/** Faixa branca das páginas abertas. Fica no topo enquanto a página rola. No celular, os atalhos vão para o menu. */
+export function SiteHeader({ links, action = SIGNUP }: { links: NavItem[]; action?: NavItem }) {
+  const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const help = support(HELP_TEXT);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => !header.current?.contains(event.target as Node) && setOpen(false);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
   return (
-    <header className="wrap flex h-16 items-center justify-between gap-4 lg:h-20">
-      <Link href="/" className="tap block">
-        <Logo className="h-8 w-auto lg:h-10" />
-      </Link>
-      <nav aria-label="Principal" className="flex items-center gap-8">
-        <TextLink href={other.href} className="max-sm:hidden">
-          {other.label}
-        </TextLink>
-        <TextLink href="/entrar">Entrar</TextLink>
+    <header
+      ref={header}
+      onBlur={({ currentTarget, relatedTarget }) => relatedTarget && !currentTarget.contains(relatedTarget) && setOpen(false)}
+      className="site-header sticky top-0 z-30 border-b border-line bg-paper"
+    >
+      <div className="wrap flex h-16 items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Link href="/" className="tap block shrink-0">
+            <Logo className="h-7 w-auto sm:h-8" />
+          </Link>
+          {help.byWhatsapp && (
+            <a href={help.href} target="_blank" rel="noreferrer" aria-label="Falar com a equipe no WhatsApp" className="tap max-xl:hidden">
+              <WhatsappLogoIcon size={24} aria-hidden />
+            </a>
+          )}
+        </div>
+        <nav aria-label="Principal" className="flex items-center gap-4 max-lg:hidden xl:gap-9">
+          {links.map(({ href, label }) => (
+            <Link key={href} href={href} className={NAV_LINK}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2 sm:gap-6">
+          <Link href="/entrar" className={clsx(NAV_LINK, 'max-sm:hidden')}>
+            Entrar
+          </Link>
+          <ButtonLink href={action.href} size="compact" className="whitespace-nowrap max-sm:px-3">
+            {action.label}
+          </ButtonLink>
+          <button
+            ref={toggle}
+            type="button"
+            aria-expanded={open}
+            aria-controls="menu"
+            aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+            onClick={() => setOpen(!open)}
+            className="-mr-2.5 grid size-11 place-items-center rounded-sm active:bg-fill lg:hidden"
+          >
+            {open ? <XIcon size={24} weight="bold" aria-hidden /> : <ListIcon size={24} weight="bold" aria-hidden />}
+          </button>
+        </div>
+      </div>
+      <nav
+        id="menu"
+        aria-label="Menu"
+        hidden={!open}
+        className="absolute inset-x-0 top-full border-b border-line bg-paper shadow-float lg:hidden"
+      >
+        <ul className="wrap divide-y divide-line py-2">
+          {[...links, { href: '/entrar', label: 'Entrar' }].map(({ href, label }) => (
+            <li key={href}>
+              <Link href={href} onClick={() => setOpen(false)} className="flex min-h-13 items-center font-semibold">
+                {label}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <a
+              href={help.href}
+              target={help.byWhatsapp ? '_blank' : undefined}
+              rel="noreferrer"
+              className="flex min-h-13 items-center font-semibold"
+            >
+              Falar com a equipe
+            </a>
+          </li>
+        </ul>
       </nav>
     </header>
   );

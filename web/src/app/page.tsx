@@ -15,6 +15,14 @@ export const metadata: Metadata = {
 };
 export const dynamic = 'force-dynamic';
 
+const LINKS = [
+  { href: '#valores', label: 'Valores' },
+  { href: '#requisitos', label: 'O que precisa' },
+  { href: '#como-funciona', label: 'Como funciona' },
+  { href: '#perguntas', label: 'Perguntas' },
+  { href: '/restaurantes', label: 'Para restaurantes' },
+];
+
 const STEPS = [
   { title: 'Crie sua conta', text: 'Só pede nome, CPF, WhatsApp, e-mail e CEP.' },
   { title: 'Complete o cadastro', text: 'CNH, moto, horários, Pix e documentos. Cada etapa fica salva, e dá para continuar depois.' },
@@ -56,9 +64,9 @@ export default async function HomePage() {
   const pricing = await pricingForPage();
   return (
     <>
+      <SiteHeader links={LINKS} />
       <div data-surface="brand" className="bg-brand">
-        <SiteHeader other={{ href: '/restaurantes', label: 'Para restaurantes' }} />
-        <main className="wrap grid gap-14 pt-6 pb-16 lg:grid-cols-[minmax(0,34rem)_27rem] lg:justify-between lg:pt-10 lg:pb-24">
+        <main className="wrap grid gap-14 pt-8 pb-16 lg:grid-cols-[minmax(0,34rem)_27rem] lg:justify-between lg:pt-10 lg:pb-24">
           <div>
             <h1 className="type-display">
               {pricing
@@ -70,7 +78,9 @@ export default async function HomePage() {
             </p>
             <StartForm />
           </div>
-          <ShiftTicketSection initial={pricing} audience="courier" title="Faça a conta do seu turno" />
+          <div id="valores">
+            <ShiftTicketSection initial={pricing} audience="courier" title="Faça a conta do seu turno" />
+          </div>
         </main>
       </div>
 

@@ -22,6 +22,7 @@ export { FileArrowUpIcon } from '@phosphor-icons/react/dist/ssr/FileArrowUp';
 export { FilePdfIcon } from '@phosphor-icons/react/dist/ssr/FilePdf';
 export { IdentificationCardIcon } from '@phosphor-icons/react/dist/ssr/IdentificationCard';
 export { InfoIcon } from '@phosphor-icons/react/dist/ssr/Info';
+export { ListIcon } from '@phosphor-icons/react/dist/ssr/List';
 export { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass';
 export { MagnifyingGlassMinusIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlassMinus';
 export { MagnifyingGlassPlusIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlassPlus';

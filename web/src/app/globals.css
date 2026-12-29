@@ -104,6 +104,11 @@
     text-size-adjust: 100%;
   }
 
+  /* O cabeçalho das páginas abertas acompanha a rolagem. Sem esta folga, ele cobre o título do atalho e o campo com foco. */
+  html:has(.site-header) {
+    scroll-padding-top: 5.5rem;
+  }
+
   body {
     background: var(--paper);
     color: var(--ink);

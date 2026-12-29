@@ -33,6 +33,12 @@ async function signUpAndSend() {
   };
 
   await page.goto(SITE, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Abrir menu' }).click();
+  await look(page, 'menu', problems);
+  await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Perguntas' }).click();
+  await page.waitForURL('**/#perguntas');
+  const [title, bar] = [await page.getByRole('heading', { name: 'Perguntas' }).boundingBox(), await page.getByRole('banner').boundingBox()];
+  check(title.y >= bar.y + bar.height && title.y < 200, 'o atalho do menu para no título, sem o cabeçalho por cima');
   await page.getByRole('button', { name: 'Começar cadastro' }).first().click();
   check(await page.getByText('Digite seu WhatsApp com DDD.').isVisible(), 'campo vazio explica o que fazer');
   await page.getByLabel('WhatsApp com DDD').fill(person.whatsapp);

@@ -13,9 +13,12 @@ export interface LegalSection {
 export function LegalPage({ title, intro, sections }: { title: string; intro: ReactNode; sections: LegalSection[] }) {
   return (
     <>
-      <div data-surface="brand" className="bg-brand">
-        <SiteHeader other={{ href: '/restaurantes', label: 'Para restaurantes' }} />
-      </div>
+      <SiteHeader
+        links={[
+          { href: '/', label: 'Para motoboys' },
+          { href: '/restaurantes', label: 'Para restaurantes' },
+        ]}
+      />
       <main className="wrap py-10 lg:py-16">
         <article className="mx-auto max-w-[38rem] [&_ul]:list-disc [&_ul]:pl-5">
           <h1 className="type-title">{title}</h1>
@@ -34,7 +37,7 @@ export function LegalPage({ title, intro, sections }: { title: string; intro: Re
           </nav>
           {sections.map(({ id, title: name, body }) => (
             <section key={id} aria-labelledby={id} className="mt-10">
-              <h2 id={id} className="type-heading scroll-mt-6">
+              <h2 id={id} className="type-heading">
                 {name}
               </h2>
               <div className="mt-3 flex flex-col gap-4">{body}</div>

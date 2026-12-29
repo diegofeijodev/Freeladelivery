@@ -12,13 +12,18 @@ export const metadata: Metadata = {
 };
 export const dynamic = 'force-dynamic';
 
+const LINKS = [
+  { href: '#custo', label: 'Quanto custa' },
+  { href: '/', label: 'Sou motoboy' },
+];
+
 export default async function RestaurantsPage() {
   const pricing = await pricingForPage();
   return (
     <>
+      <SiteHeader links={LINKS} action={{ href: '#contato', label: 'Deixar contato' }} />
       <div data-surface="brand" className="bg-brand">
-        <SiteHeader other={{ href: '/', label: 'Sou motoboy' }} />
-        <div className="wrap grid gap-14 pt-6 pb-16 lg:grid-cols-[minmax(0,34rem)_27rem] lg:justify-between lg:pt-10 lg:pb-24">
+        <div className="wrap grid gap-14 pt-8 pb-16 lg:grid-cols-[minmax(0,34rem)_27rem] lg:justify-between lg:pt-10 lg:pb-24">
           <div>
             <h1 className="type-display">Motoboy por turno para o seu delivery</h1>
             <p className="type-lead mt-5 mb-8 max-w-[30rem]">
@@ -28,10 +33,12 @@ export default async function RestaurantsPage() {
               Deixar meu contato
             </a>
           </div>
-          <ShiftTicketSection initial={pricing} audience="restaurant" title="Quanto custa um turno" />
+          <div id="custo">
+            <ShiftTicketSection initial={pricing} audience="restaurant" title="Quanto custa um turno" />
+          </div>
         </div>
       </div>
-      <main id="contato" className="wrap grid scroll-mt-4 gap-10 py-16 lg:grid-cols-[20rem_minmax(0,42rem)] lg:justify-between lg:py-24">
+      <main id="contato" className="wrap grid gap-10 py-16 lg:grid-cols-[20rem_minmax(0,42rem)] lg:justify-between lg:py-24">
         <div>
           <h2 className="type-heading">Deixe seu contato</h2>
           <p className="mt-3">A equipe fala com você quando houver motoboy na sua cidade. Nada é cobrado agora.</p>
