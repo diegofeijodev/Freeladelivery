@@ -110,6 +110,9 @@ const SECTIONS: LegalSection[] = [
           a data e quem da equipe fez, sem o seu nome, telefone nem CPF. Quando houver trabalho e pagamento registrados, a lei pode exigir
           guardar parte dessas informações por mais tempo, e esta página vai dizer quais.
         </p>
+        <p>
+          As cópias de segurança do sistema podem ter esses dados por até 30 dias depois da exclusão. Passado o prazo, também são apagadas.
+        </p>
       </>
     ),
   },
