@@ -1,7 +1,7 @@
-import { NotFoundException } from '@nestjs/common';
+import { ArgumentsHost, Logger, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { AppError } from '../../errors/app-error';
-import { toWire } from '../../errors/http-exception.filter';
+import { HttpExceptionFilter, toWire } from '../../errors/http-exception.filter';
 import { isForgedWrite } from '../origin';
 import { ZodPipe } from '../zod';
 
@@ -70,5 +70,17 @@ describe('formato do erro', () => {
     const wire = toWire(new Error('Failing row contains (529.982.247-25)'));
     expect(wire.status).toBe(500);
     expect(JSON.stringify(wire)).not.toContain('529');
+  });
+  it('defeito vai para o log; sinal que caiu no meio do envio, não', () => {
+    const log = jest.spyOn(Logger.prototype, 'error').mockImplementation();
+    const reply = { status: () => reply, header: () => reply, send: () => reply };
+    const http = { getRequest: () => ({ id: '1', method: 'PUT' }), getResponse: () => reply };
+    const host = { switchToHttp: () => http } as unknown as ArgumentsHost;
+
+    new HttpExceptionFilter().catch(Object.assign(new Error('Premature close'), { code: 'ERR_STREAM_PREMATURE_CLOSE' }), host);
+    expect(log).not.toHaveBeenCalled();
+    new HttpExceptionFilter().catch(new Error('quebrou'), host);
+    expect(log).toHaveBeenCalledTimes(1);
+    log.mockRestore();
   });
 });

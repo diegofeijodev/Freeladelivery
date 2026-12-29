@@ -23,7 +23,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const http = host.switchToHttp();
     const { status, ...error } = toWire(exception);
-    if (status >= 500) {
+    if (status >= 500 && !leftMidway(exception)) {
       const request = http.getRequest<FastifyRequest>();
       // Só o nome e o código: a mensagem do banco pode trazer a linha recusada, com CPF e telefone.
       const { name, code, stack } = exception as { name?: string; code?: string; stack?: string };
@@ -38,6 +38,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
     void http.getResponse<FastifyReply>().status(status).header('Cache-Control', 'no-store').send({ error });
   }
 }
+
+/** A pessoa fechou a página ou perdeu o sinal no meio do envio. Não é defeito, e ninguém mais lê a resposta. */
+const leftMidway = (exception: unknown): boolean => (exception as { code?: unknown } | null)?.code === 'ERR_STREAM_PREMATURE_CLOSE';
 
 export function toWire(exception: unknown): Wire {
   if (exception instanceof AppError) {

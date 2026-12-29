@@ -3,7 +3,8 @@
 	request_body {
 		max_size 11MB
 	}
-	header Strict-Transport-Security "max-age=31536000"
+	# O > troca o valor que a API já manda, em vez de mandar dois.
+	header >Strict-Transport-Security "max-age=31536000"
 	# O Caddy troca o X-Forwarded-For que vier de fora pelo IP de quem chamou.
 	reverse_proxy api:3017
 }
