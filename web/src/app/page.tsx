@@ -46,6 +46,10 @@ const QUESTIONS = [
     a: 'Ainda não. Estamos cadastrando motoboys em cada cidade. Quando abrir vaga na sua, a equipe chama quem foi aprovado e pediu para receber avisos.',
   },
   {
+    q: 'Quando eu recebo?',
+    a: 'No fim do turno, na hora. O aplicativo do Freela Delivery paga a chegada por Pix. O restaurante paga as entregas direto a você.',
+  },
+  {
     q: 'Vocês descontam taxa do meu valor?',
     a: 'Não. Quem paga as taxas é o restaurante. Gasolina e manutenção da moto são por sua conta.',
   },

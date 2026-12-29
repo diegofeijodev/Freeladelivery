@@ -27,6 +27,12 @@ export const ShiftTotal = ({ label, cents }: { label: ReactNode; cents: number }
   </div>
 );
 
+/** Quem paga cada parte, e quando (RN-267). */
+const WHO_PAYS = {
+  courier: 'No fim do turno, você recebe na hora: a chegada pelo aplicativo e as entregas direto do restaurante.',
+  restaurant: 'Você paga a chegada e as taxas pelo aplicativo. As entregas você paga direto ao motoboy, no fim do turno.',
+};
+
 interface Props {
   pricing: PricingValues;
   audience: 'courier' | 'restaurant';
@@ -88,6 +94,7 @@ function Calculator({ pricing, audience }: Props) {
         </>
       )}
       <ShiftTotal label={label} cents={total} />
+      <p className="mt-4 text-pretty">{WHO_PAYS[audience]}</p>
       <span aria-live="polite" className="sr-only">
         {announced}
       </span>
