@@ -1,0 +1,364 @@
+// Modelo de dados: docs/modelo-de-dados.md. As travas CHECK ficam na migração, porque o Prisma não as escreve aqui.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum JobFunction {
+  courier
+  helper
+  cashier
+  packer
+}
+
+enum RegistrationStatus {
+  draft
+  submitted
+  changes_requested
+  approved
+  rejected
+}
+
+enum CnhCategory {
+  ACC
+  A
+  B
+  C
+  D
+  E
+  AB
+  AC
+  AD
+  AE
+}
+
+enum EarAnswer {
+  yes
+  no
+  unknown
+}
+
+enum CourseStatus {
+  approved
+  awaiting_exam
+  not_done
+}
+
+enum MotorcycleOwnership {
+  own
+  rented
+  borrowed
+}
+
+enum PlateUse {
+  private
+  commercial
+  unknown
+}
+
+enum PixKeyType {
+  cpf
+  phone
+  email
+  random
+}
+
+enum DocumentKind {
+  face_photo
+  cnh_digital
+  cnh_front
+  cnh_back
+  crlv
+  course_proof
+}
+
+enum DocumentStatus {
+  sent
+  accepted
+  rejected
+}
+
+enum DocumentRejectReason {
+  unreadable
+  cropped
+  expired
+  wrong_document
+  screenshot_or_copy
+  face_mismatch
+  other
+}
+
+enum ConsentKind {
+  terms
+  privacy
+  whatsapp
+}
+
+enum Weekday {
+  mon
+  tue
+  wed
+  thu
+  fri
+  sat
+  sun
+}
+
+enum RestaurantInterestStatus {
+  new
+  contacted
+  partner
+  discarded
+}
+
+enum AuditAction {
+  registration_submitted
+  registration_returned
+  registration_approved
+  registration_changes_requested
+  registration_rejected
+  document_viewed
+  document_reviewed
+  password_link_created
+  account_deleted
+  registrations_exported
+  restaurants_exported
+  restaurant_updated
+  restaurant_deleted
+  pricing_published
+}
+
+/// Quem entra no sistema: profissional ou equipe.
+model User {
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  name                String
+  /// Nome sem acento e em minúsculas, para a busca da equipe.
+  searchName          String    @map("search_name")
+  email               String    @unique
+  /// 55 + DDD + número. Só a equipe pode ficar sem.
+  whatsapp            String?   @unique
+  passwordHash        String    @map("password_hash")
+  isStaff             Boolean   @default(false) @map("is_staff")
+  failedLogins        Int       @default(0) @map("failed_logins")
+  lockedUntil         DateTime? @map("locked_until") @db.Timestamptz(3)
+  resetTokenHash      String?   @unique @map("reset_token_hash")
+  resetTokenExpiresAt DateTime? @map("reset_token_expires_at") @db.Timestamptz(3)
+  resetTokenCreatedAt DateTime? @map("reset_token_created_at") @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions           Session[]
+  professional       Professional?    @relation("owner")
+  consents           Consent[]
+  decisions          Professional[]   @relation("decider")
+  documentReviews    Document[]
+  pricingVersions    PricingVersion[]
+  auditEventsAsActor AuditEvent[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// SHA-256 do token do cookie. O token nunca é gravado.
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// O cadastro. Uma linha por profissional, criada junto com a conta.
+model Professional {
+  userId          String             @id @map("user_id") @db.Uuid
+  status          RegistrationStatus @default(draft)
+  /// Soma 1 a cada escrita. A decisão da equipe confere este número.
+  version         Int                @default(1)
+  /// Cidade onde quer trabalhar.
+  cityId          Int                @map("city_id")
+  whatsappOptIn   Boolean            @map("whatsapp_opt_in")
+  source          String?
+  functions       JobFunction[]      @default([])
+  cpf             String?            @unique
+  birthDate       DateTime?          @map("birth_date") @db.Date
+  cep             String?
+  street          String?
+  number          String?
+  complement      String?
+  district        String?
+  addressCityId   Int?               @map("address_city_id")
+  /// Dia e turno juntos, como fri_dinner.
+  availability    String[]           @default([])
+  radiusKm        Int?               @map("radius_km")
+  pixKeyType      PixKeyType?        @map("pix_key_type")
+  pixKey          String?            @map("pix_key")
+  emergencyName   String?            @map("emergency_name")
+  emergencyPhone  String?            @map("emergency_phone")
+  submittedAt     DateTime?          @map("submitted_at") @db.Timestamptz(3)
+  decidedAt       DateTime?          @map("decided_at") @db.Timestamptz(3)
+  decidedBy       String?            @map("decided_by") @db.Uuid
+  decisionMessage String?            @map("decision_message")
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user        User            @relation("owner", fields: [userId], references: [id], onDelete: Cascade)
+  decider     User?           @relation("decider", fields: [decidedBy], references: [id], onDelete: SetNull)
+  city        City            @relation("work_city", fields: [cityId], references: [id], onDelete: Restrict)
+  addressCity City?           @relation("address_city", fields: [addressCityId], references: [id], onDelete: Restrict)
+  courier     CourierProfile?
+  documents   Document[]
+
+  @@index([status, submittedAt])
+  @@index([cityId, status])
+  @@index([createdAt(sort: Desc)])
+  @@index([functions], type: Gin)
+  @@map("professionals")
+}
+
+/// CNH e moto. A linha existir quer dizer que a etapa foi preenchida.
+model CourierProfile {
+  userId              String              @id @map("user_id") @db.Uuid
+  cnhNumber           String              @map("cnh_number")
+  cnhCategory         CnhCategory         @map("cnh_category")
+  cnhExpiresOn        DateTime            @map("cnh_expires_on") @db.Date
+  categoryASince      DateTime?           @map("category_a_since") @db.Date
+  ear                 EarAnswer
+  courseStatus        CourseStatus        @map("course_status")
+  motorcycleOwnership MotorcycleOwnership @map("motorcycle_ownership")
+  ownerAuthorized     Boolean?            @map("owner_authorized")
+  plateUse            PlateUse            @map("plate_use")
+  motorcycleModel     String              @map("motorcycle_model")
+  motorcycleYear      Int                 @map("motorcycle_year")
+  plate               String
+  updatedAt           DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  professional Professional @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@map("courier_profiles")
+}
+
+model Document {
+  /// Muda a cada envio: impede a equipe de aprovar um arquivo que já foi trocado.
+  id           String                @id @db.Uuid
+  userId       String                @map("user_id") @db.Uuid
+  kind         DocumentKind
+  storageKey   String                @unique @map("storage_key")
+  mimeType     String                @map("mime_type")
+  sizeBytes    Int                   @map("size_bytes")
+  status       DocumentStatus        @default(sent)
+  rejectReason DocumentRejectReason? @map("reject_reason")
+  /// A pessoa lê.
+  note         String?
+  reviewedBy   String?               @map("reviewed_by") @db.Uuid
+  reviewedAt   DateTime?             @map("reviewed_at") @db.Timestamptz(3)
+  createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  professional Professional @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  reviewer     User?        @relation(fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@unique([userId, kind])
+  @@map("documents")
+}
+
+/// A prova de cada aceite. Só recebe linhas novas.
+model Consent {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  userId    String      @map("user_id") @db.Uuid
+  kind      ConsentKind
+  version   String
+  granted   Boolean
+  /// Fica só aqui. Nenhuma rota devolve.
+  ip        String
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind, createdAt])
+  @@map("consents")
+}
+
+model City {
+  /// Código do município no IBGE.
+  id         Int    @id
+  name       String
+  state      String @db.Char(2)
+  searchName String @map("search_name")
+
+  professionals         Professional[]       @relation("work_city")
+  professionalAddresses Professional[]       @relation("address_city")
+  restaurantInterests   RestaurantInterest[]
+
+  @@map("cities")
+}
+
+/// Versão publicada nunca é editada. A de maior número é a que vale.
+model PricingVersion {
+  version           Int      @id
+  shiftHours        Int      @map("shift_hours")
+  arrivalCents      Int      @map("arrival_cents")
+  /// [{ "max_km": 4, "cents": 500 }, ...]
+  bands             Json
+  appFeeCents       Int      @map("app_fee_cents")
+  pixFeeCents       Int      @map("pix_fee_cents")
+  insuranceFeeCents Int      @map("insurance_fee_cents")
+  reason            String
+  publishedBy       String?  @map("published_by") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  publisher User? @relation(fields: [publishedBy], references: [id], onDelete: SetNull)
+
+  @@map("pricing_versions")
+}
+
+/// CNPJ repetido pode: o formulário é aberto, e um pedido novo não pode apagar o contato de outra loja.
+model RestaurantInterest {
+  id             String                   @id @default(uuid(7)) @db.Uuid
+  restaurantName String                   @map("restaurant_name")
+  /// Nome da loja e do responsável sem acento, para a busca da equipe.
+  searchName     String                   @map("search_name")
+  cnpj           String
+  contactName    String                   @map("contact_name")
+  whatsapp       String
+  email          String
+  cityId         Int                      @map("city_id")
+  functions      JobFunction[]
+  busyDays       Weekday[]                @map("busy_days")
+  couriersPerDay Int                      @map("couriers_per_day")
+  status         RestaurantInterestStatus @default(new)
+  note           String?
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([cnpj, createdAt])
+  @@map("restaurant_interests")
+}
+
+/// Quem da equipe fez o quê. Só recebe linhas novas.
+model AuditEvent {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  /// Nulo para o sistema e para a própria pessoa.
+  actorUserId String?     @map("actor_user_id") @db.Uuid
+  action      AuditAction
+  /// Id do cadastro ou do restaurante. Sem chave estrangeira: sobrevive à exclusão da conta.
+  subjectId   String?     @map("subject_id") @db.Uuid
+  /// Nunca guarda dado pessoal que não se consiga apagar depois.
+  data        Json        @default("{}")
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([subjectId, createdAt(sort: Desc)])
+  @@map("audit_events")
+}
