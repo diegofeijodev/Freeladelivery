@@ -26,8 +26,12 @@ describe('conta do turno', () => {
   });
   it('o exemplo acompanha as faixas que a equipe publicar', () => {
     const band = { max_km: 4, cents: 500 };
-    expect([1, 3, 4].map((n) => countDeliveries(exampleCounts(Array(n).fill(band))))).toEqual(['7 entregas', '10 entregas', '10 entregas']);
-    expect(countDeliveries([1])).toBe('1 entrega');
+    expect([1, 3, 4].map((n) => countDeliveries(exampleCounts(Array(n).fill(band))))).toEqual([
+      '7\u00a0entregas',
+      '10\u00a0entregas',
+      '10\u00a0entregas',
+    ]);
+    expect(countDeliveries([1])).toBe('1\u00a0entrega');
   });
   it('sem entrega nenhuma, fica só a chegada', () => {
     expect(shiftTotals(PRICING, []).courier).toBe(8000);

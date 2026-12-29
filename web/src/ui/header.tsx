@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Helmet, Logo } from '@/brand/logo';
 import { useLogout } from '@/features/account/session';
 import { support } from '@/lib/site';
-import { ButtonLink, TextButton, TextLink } from './button';
+import { ButtonLink, TextButton } from './button';
 import { OfflineBanner } from './feedback';
 import { ListIcon, WhatsappLogoIcon, XIcon } from './icons';
 
@@ -147,29 +147,5 @@ export function AppHeader({ name, children }: { name?: string; children?: ReactN
         </p>
       )}
     </>
-  );
-}
-
-export function SiteFooter() {
-  return (
-    <footer data-surface="ink" className="bg-ink text-paper">
-      <div className="wrap flex flex-col gap-8 py-12 lg:flex-row lg:items-center lg:justify-between">
-        <Logo className="h-10 w-auto self-start text-brand" />
-        <nav aria-label="Rodapé" className="flex flex-col items-start gap-5 lg:flex-row lg:gap-8">
-          <TextLink href="/restaurantes">Para restaurantes</TextLink>
-          <TextLink href="/termos">Termos de uso</TextLink>
-          <TextLink href="/privacidade">Política de privacidade</TextLink>
-          <a
-            href="https://www.instagram.com/freeladelivery"
-            rel="noreferrer"
-            target="_blank"
-            className="tap font-semibold underline underline-offset-4"
-          >
-            @freeladelivery no Instagram
-          </a>
-        </nav>
-        <p className="text-small text-ink-2">Freela Delivery, {new Date().getFullYear()}</p>
-      </div>
-    </footer>
   );
 }

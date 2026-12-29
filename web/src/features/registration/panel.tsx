@@ -64,7 +64,8 @@ export function Panel({ registration }: { registration: Registration }) {
             ))}
           </ul>
         </section>
-        {editable && <WarningsSwitch registration={registration} />}
+        {/* Também para quem foi recusado: retirar a autorização tem de ser sempre possível. */}
+        <WarningsSwitch registration={registration} />
         <section aria-labelledby="ajuda">
           <h2 id="ajuda" className="type-subheading mb-3">
             Precisa de ajuda?
@@ -237,11 +238,7 @@ function StepList({ registration }: { registration: Registration }) {
           );
         })}
       </ol>
-      {!chose && (
-        <p className="mt-3 text-ink-2">
-          Comece por &quot;Sua função&quot;. As outras abrem depois. Quem é motoboy preenche também CNH e moto.
-        </p>
-      )}
+      {!chose && <p className="mt-3 text-ink-2">Comece por &quot;Sua função&quot;. As outras abrem depois.</p>}
     </section>
   );
 }

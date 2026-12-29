@@ -31,6 +31,7 @@ else
   docker compose -f docker-compose.prod.yml logs --tail 40 api </dev/null
   [ -n "$old" ] || { echo "Não subiu, e não há versão anterior."; exit 1; }
   echo "Não subiu. Voltando para $old."
+  echo "Se a versão $TAG mudou o banco, a antiga pode abrir e dar erro 500. Confira e, se for o caso, volte a cópia de agora com infra/restore.sh."
   up "$old"
   exit 1
 fi

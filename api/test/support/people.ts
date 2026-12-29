@@ -1,4 +1,5 @@
 import { addDays, addYears, todaySp } from '../../src/domain/dates';
+import { LEGAL_VERSIONS } from '../../src/domain/legal';
 import { JPEG, PASSWORD, PDF, Reply, Server, sessionOf } from './server';
 
 export const JUNDIAI = 3525904;
@@ -25,8 +26,8 @@ export const signupInput = (changes: Record<string, unknown> = {}) => {
     city_id: JUNDIAI,
     email: `pessoa${next}@teste.local`,
     password: PASSWORD,
-    accepted_terms_version: '2026-12-29',
-    accepted_privacy_version: '2026-12-29',
+    accepted_terms_version: LEGAL_VERSIONS.terms,
+    accepted_privacy_version: LEGAL_VERSIONS.privacy,
     whatsapp_opt_in: true,
     source: 'instagram/motoboy-jundiai',
     ...changes,

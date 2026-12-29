@@ -31,10 +31,10 @@ export async function pricingForPage(): Promise<Pricing | null> {
 const EXAMPLE = [7, 2, 1];
 export const exampleCounts = (bands: PricingValues['bands']): number[] => bands.map((_, i) => EXAMPLE[i] ?? 0);
 
-/** "10 entregas", "1 entrega". */
+/** "10 entregas", "1 entrega", sem quebrar a linha entre os dois. */
 export const countDeliveries = (counts: readonly number[]): string => {
   const total = counts.reduce((a, b) => a + b, 0);
-  return `${total} ${total === 1 ? 'entrega' : 'entregas'}`;
+  return `${total}\u00a0${total === 1 ? 'entrega' : 'entregas'}`;
 };
 
 /** Motoboy recebe chegada mais entregas. O restaurante paga isso mais as taxas. */

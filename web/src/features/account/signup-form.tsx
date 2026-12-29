@@ -92,7 +92,7 @@ export function SignupForm() {
       intro="Com ela você já entra. Para ver vaga, depois você completa o cadastro."
       back={{ href: '/', label: 'Voltar' }}
     >
-      <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
+      <form method="post" onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
         <ErrorSummary summary={form.summary} />
         {!editing && draft ? (
           <div>
@@ -108,7 +108,16 @@ export function SignupForm() {
         ) : (
           <>
             <Field name="whatsapp" label="Seu WhatsApp com DDD" hint="É por ele que a equipe fala com você." error={errorOf('whatsapp')}>
-              <TextInput type="tel" inputMode="tel" autoComplete="tel" prefix="+55" mask={maskPhone} {...register('whatsapp')} />
+              <TextInput
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                prefix="+55"
+                mask={maskPhone}
+                // Só quando a pessoa tocou em "Mudar". Com erro, o foco é do resumo.
+                autoFocus={Boolean(draft) && !errorOf('whatsapp')}
+                {...register('whatsapp')}
+              />
             </Field>
             {taken(errorOf('whatsapp')) && (
               <TextLink href="/entrar" onClick={goLogin(form.getValues('whatsapp'))} className="-mt-3 self-start">
@@ -157,12 +166,13 @@ export function SignupForm() {
         </Field>
         <div>
           <CheckLine id={fieldId('terms')} invalid={Boolean(errorOf('terms'))} {...register('terms')}>
+            {/* Sem a área de toque maior: em linhas vizinhas, uma cobriria a outra. */}
             Li e aceito os{' '}
-            <TextLink href="/termos" target="_blank">
+            <TextLink href="/termos" target="_blank" className="after:hidden">
               termos de uso
             </TextLink>{' '}
             e a{' '}
-            <TextLink href="/privacidade" target="_blank">
+            <TextLink href="/privacidade" target="_blank" className="after:hidden">
               política de privacidade
             </TextLink>
           </CheckLine>

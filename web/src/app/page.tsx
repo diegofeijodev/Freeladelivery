@@ -8,7 +8,8 @@ import { ShiftExample } from '@/features/pricing/shift-example';
 import { brlShort } from '@/lib/money';
 import { ButtonLink } from '@/ui/button';
 import { PREVIEW } from '@/lib/site';
-import { SiteFooter, SiteHeader } from '@/ui/header';
+import { SiteFooter } from '@/ui/footer';
+import { SiteHeader } from '@/ui/header';
 import { CaretDownIcon } from '@/ui/icons';
 
 export const metadata: Metadata = {
@@ -67,10 +68,10 @@ export default async function HomePage() {
         </section>
         {pricing && <ShiftExample pricing={pricing} calculator="#quanto-ganho" />}
 
-        <section aria-labelledby="quanto-ganho" className="bg-cream">
+        <section id="quanto-ganho" aria-labelledby="titulo-conta" className="-scroll-mt-4 bg-cream">
           <div className="wrap grid gap-8 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:items-center lg:gap-16 lg:py-20">
             <div>
-              <h2 id="quanto-ganho" className="type-title">
+              <h2 id="titulo-conta" className="type-title">
                 Faça a conta do seu turno
               </h2>
               <p className="type-lead mt-4 max-w-[30rem]">
@@ -103,7 +104,7 @@ export default async function HomePage() {
           </ol>
         </section>
 
-        <section aria-labelledby="restaurante" className="bg-cream">
+        <section aria-labelledby="restaurante" className="bg-fill">
           <div className="wrap flex flex-col gap-6 py-12 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 id="restaurante" className="type-title">
@@ -156,13 +157,14 @@ function Hero({ pricing }: { pricing: Pricing | null }) {
       <div className="relative h-[clamp(11rem,32svh,16rem)] overflow-hidden bg-ink sm:h-80 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[49%]">
         <Image
           src={courier}
-          alt="Motoboy de capacete e colete do Freela Delivery entrega um pedido em frente a um restaurante, ao lado da moto"
+          alt="Motoboy de capacete e colete do Freela Delivery pega um pedido na porta de um restaurante, ao lado da moto"
           fill
           priority
+          quality={85}
           sizes="(min-width: 1024px) 62vw, 100vw"
-          className="object-cover object-[44%_5%]"
+          className="object-cover object-[50%_0%] lg:object-[62%_0%]"
         />
-        <span className="absolute right-3 bottom-3 rounded-sm bg-ink px-3 py-1.5 text-small font-semibold text-paper lg:top-4 lg:right-auto lg:bottom-auto lg:left-4">
+        <span className="absolute top-3 left-3 rounded-sm bg-ink px-3 py-1.5 text-small font-semibold text-paper lg:top-4 lg:left-4">
           Imagem ilustrativa
         </span>
       </div>

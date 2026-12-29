@@ -85,8 +85,6 @@ function Note({ children }: { children: ReactNode }) {
   );
 }
 
-export const Optional = () => <span className="font-normal text-ink-2"> (opcional)</span>;
-
 /** Borda de 1,5 px que vira 2 px no foco e no erro, sem o campo pular: a sombra interna completa a diferença. */
 export const controlClass = (invalid: boolean, className?: string) =>
   clsx(

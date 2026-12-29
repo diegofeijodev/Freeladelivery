@@ -100,11 +100,12 @@ export function ShiftCalculator({ initial, audience }: { initial: Pricing | null
   const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ['pricing'],
     queryFn: fetchPricing,
-    initialData: initial ?? undefined,
+    enabled: !initial,
     staleTime: Infinity,
     networkMode: 'always',
   });
-  if (data) return <Calculator key={data.version} pricing={data} audience={audience} />;
+  const pricing = initial ?? data;
+  if (pricing) return <Calculator key={pricing.version} pricing={pricing} audience={audience} />;
   return (
     <ShiftCard>
       <div className="flex min-h-60 flex-col items-start justify-center gap-4">

@@ -145,7 +145,7 @@ export function StepForm({ step, registration, origin, title, intro, aside, form
       dirty={form.formState.isDirty && !form.busy}
       onLeave={() => dropDraft(draftKey(step, registration))}
     >
-      <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
+      <form method="post" onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
         <ErrorSummary summary={form.summary} />
         {children}
         {Boolean(form.failure) && <ErrorNotice error={form.failure} />}

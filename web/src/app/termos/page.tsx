@@ -73,7 +73,7 @@ const SECTIONS: LegalSection[] = [
         <p>
           Com a conta criada, você já entra. Para ver vaga, precisa completar o cadastro, enviar os documentos e ser aprovado pela equipe.
         </p>
-        <p>Você completa se quiser e quando quiser. O que já preencheu fica salvo.</p>
+        <p>Você completa se quiser e quando quiser. Cada etapa que você salva fica guardada.</p>
       </>
     ),
   },
@@ -100,7 +100,7 @@ const SECTIONS: LegalSection[] = [
           'A conta é pessoal. Não empreste, não venda e não passe para outra pessoa.',
           'Não conte a sua senha a ninguém. A equipe nunca pede a sua senha.',
           'Depois de 5 senhas erradas, a entrada trava por 15 minutos.',
-          'Se achar que alguém entrou na sua conta, troque a senha e avise a equipe.',
+          'Se achar que alguém entrou na sua conta, avise a equipe e peça um link para criar uma senha nova. Quando você cria a senha, quem estava na conta sai.',
         ]}
       </Items>
     ),
@@ -129,7 +129,7 @@ const SECTIONS: LegalSection[] = [
         <p>Podemos recusar o cadastro, retirar a aprovação ou encerrar a conta quando houver:</p>
         <Items>
           {[
-            'dado falso, documento alterado ou de outra pessoa;',
+            'dado falso, documento alterado ou documento pessoal de outra pessoa;',
             'conta repetida, emprestada ou vendida;',
             'exigência da lei que a função pede e a pessoa não cumpre;',
             'fraude, ameaça, violência, assédio ou discriminação contra qualquer pessoa.',

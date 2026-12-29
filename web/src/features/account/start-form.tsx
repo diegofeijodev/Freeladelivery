@@ -15,6 +15,7 @@ export function StartForm() {
   const router = useRouter();
   const [whatsapp, setWhatsapp] = useState(() => signupWhatsapp() ?? '');
   const [shown, setShown] = useState(false);
+  const [announced, setAnnounced] = useState('');
   const error = !whatsapp
     ? 'Digite seu WhatsApp com DDD.'
     : isMobile(whatsapp)
@@ -24,7 +25,11 @@ export function StartForm() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setShown(true);
-    if (error) return document.getElementById(START_FIELD)?.focus();
+    if (error) {
+      // Com "Ir" no teclado o foco já está no campo, e o leitor de tela não diria nada.
+      setAnnounced(error);
+      return document.getElementById(START_FIELD)?.focus();
+    }
     saveSignupWhatsapp(whatsapp);
     router.push('/cadastro');
   };
@@ -41,7 +46,10 @@ export function StartForm() {
             prefix="+55"
             mask={maskPhone}
             value={whatsapp}
-            onChange={(event) => setWhatsapp(event.target.value)}
+            onChange={(event) => {
+              setWhatsapp(event.target.value);
+              setAnnounced('');
+            }}
             onBlur={() => whatsapp && setShown(true)}
           />
         </Field>
@@ -50,6 +58,9 @@ export function StartForm() {
           Começar cadastro
         </Button>
       </div>
+      <span role="alert" className="sr-only">
+        {announced}
+      </span>
       <p className="mt-3">Cadastro aberto. As vagas abrem depois, cidade por cidade.</p>
       <TextLink href="/entrar" className="mt-4 sm:hidden">
         Já tenho conta

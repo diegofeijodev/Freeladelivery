@@ -44,7 +44,7 @@ export function ResetForm() {
     );
   }
   return (
-    <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
+    <form method="post" onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
       <h1 className="type-title">Crie sua senha nova</h1>
       <Field name="password" label="Senha nova" hint="Pelo menos 8 letras, números ou sinais." error={form.errorOf('password')}>
         <PasswordInput autoComplete="new-password" enterKeyHint="go" {...form.register('password')} />

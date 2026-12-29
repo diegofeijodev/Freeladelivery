@@ -30,7 +30,7 @@ export function DocumentList(props: Props) {
       <Block
         id="face_photo"
         title="Foto do rosto"
-        hint="De frente, com luz. Sem boné, capacete ou óculos escuros. Uma pessoa da equipe compara com a foto da CNH. Não usamos reconhecimento facial."
+        hint={`De frente, com luz. Sem boné, capacete ou óculos escuros. Uma pessoa da equipe ${isCourier(registration) ? 'compara com a foto da CNH' : 'confere'}. Não usamos reconhecimento facial.`}
       >
         <DocumentUpload kind="face_photo" {...props} />
       </Block>

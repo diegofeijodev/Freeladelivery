@@ -30,8 +30,8 @@ describe('conta e senha', () => {
 
     const consents = await server.db.consent.findMany({ orderBy: { kind: 'asc' } });
     expect(consents.map((c) => [c.kind, c.version, c.granted])).toEqual([
-      ['terms', '2026-12-29', true],
-      ['privacy', '2026-12-29', true],
+      ['terms', '2026-12-29.2', true],
+      ['privacy', '2026-12-29.2', true],
       ['whatsapp', '2026-12-29', true],
     ]);
     const row = await server.db.user.findFirstOrThrow();

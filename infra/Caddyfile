@@ -1,3 +1,19 @@
+{
+	# Quando a API não responde, o Caddy escreve o pedido inteiro no log. Fica só o erro: sem IP, aparelho nem o que a equipe buscou.
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request>uri delete
+				request>headers delete
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+			}
+		}
+	}
+}
+
 {$API_DOMAIN} {
 	# Documento tem até 10 MB. A folga é do formulário em volta dele.
 	request_body {

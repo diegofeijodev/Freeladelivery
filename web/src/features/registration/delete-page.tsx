@@ -38,7 +38,7 @@ export function DeletePage({ onDeleted }: { onDeleted: () => void }) {
       intro="Seus dados e os arquivos que você enviou são apagados. Não dá para desfazer. Para voltar, você faz um cadastro novo."
       back={{ href: '/painel', label: 'Seu cadastro' }}
     >
-      <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
+      <form method="post" onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
         <Field name="password" label="Sua senha" error={form.errorOf('password')}>
           <PasswordInput autoComplete="current-password" enterKeyHint="go" {...form.register('password')} />
         </Field>

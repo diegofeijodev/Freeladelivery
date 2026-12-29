@@ -56,7 +56,7 @@ export function AccountPage({ registration, fromReview }: { registration: Regist
 
   return (
     <StepFrame title="Sua conta" back={back} dirty={form.formState.isDirty && !form.busy}>
-      <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
+      <form method="post" onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
         <ErrorSummary summary={form.summary} />
         <Field name="name" label="Nome completo" hint="Como está no seu documento." error={errorOf('name')}>
           <TextInput autoComplete="name" autoCapitalize="words" maxLength={120} {...register('name')} />

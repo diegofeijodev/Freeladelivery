@@ -55,7 +55,9 @@ async function signUpAndSend() {
   const [title, bar] = [await page.getByRole('heading', { name: 'Dúvidas' }).boundingBox(), await page.getByRole('banner').boundingBox()];
   check(title.y >= bar.y + bar.height && title.y < 200, 'o atalho do menu para no título, sem o cabeçalho por cima');
   await page.getByRole('button', { name: 'Começar cadastro' }).first().click();
-  check(await page.getByText('Digite seu WhatsApp com DDD.').isVisible(), 'campo vazio explica o que fazer');
+  const empty = 'Digite seu WhatsApp com DDD.';
+  check((await page.locator('#campo-whatsapp-erro').innerText()) === empty, 'campo vazio explica o que fazer');
+  check((await page.locator('#comecar').getByRole('alert').innerText()) === empty, 'o leitor de tela também ouve o que faltou');
   await page.getByLabel('WhatsApp com DDD').fill(person.whatsapp);
   await page.getByRole('button', { name: 'Começar cadastro' }).first().click();
   await page.waitForURL('**/cadastro');

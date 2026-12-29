@@ -75,6 +75,9 @@ O site vai para a Vercel. API, Postgres e HTTPS ficam em uma máquina, por `dock
 O SSH só aceita o IP dado em `SSH_FROM`. Se a internet de quem sobe trocar de IP, a conexão só fica esperando. No CloudShell:
 `aws ec2 authorize-security-group-ingress --group-name freela-delivery --protocol tcp --port 22 --cidr NOVO_IP/32` (e `revoke-security-group-ingress` com o antigo).
 
+Para apagar um cadastro a pedido de quem não consegue entrar, ou de menor de idade, no servidor:
+`docker compose -f docker-compose.prod.yml exec api node dist/scripts/delete-professional.js ID --staff E-MAIL`. O ID está no endereço da ficha.
+
 Na primeira subida, no servidor: `docker compose -f docker-compose.prod.yml exec api node dist/scripts/seed.js` e
 `docker compose -f docker-compose.prod.yml exec api node dist/scripts/create-admin.js --email ... --name "..."`.
 

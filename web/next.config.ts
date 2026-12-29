@@ -2,6 +2,7 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   poweredByHeader: false,
+  images: { qualities: [75, 85] },
   // Endereços do protótipo que ocupava este domínio até 29/12/2026.
   async redirects() {
     return [

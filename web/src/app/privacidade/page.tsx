@@ -63,6 +63,7 @@ const SECTIONS: LegalSection[] = [
             'Fotos e arquivos da CNH, do documento da moto e do comprovante do curso.',
           ]}
         </Items>
+        <p>Se você desmarcar motoboy depois, esses dados continuam guardados até você excluir o cadastro.</p>
         <p>Não pedimos o endereço da sua casa e não usamos a localização do seu celular.</p>
       </>
     ),
@@ -72,8 +73,8 @@ const SECTIONS: LegalSection[] = [
     title: 'O que guardamos de restaurantes',
     body: (
       <p>
-        Nome do restaurante, CNPJ, nome de quem fala por ele, telefone, e-mail, cidade e o que o restaurante precisa. Usamos para entrar em
-        contato sobre o Freela Delivery.
+        Nome do restaurante, CNPJ, nome de quem fala por ele, telefone, e-mail, cidade, o que o restaurante precisa e o que a equipe anotou
+        sobre o contato. Usamos para entrar em contato sobre o Freela Delivery.
       </p>
     ),
   },
@@ -95,7 +96,7 @@ const SECTIONS: LegalSection[] = [
         <Items>
           {[
             'Criar a sua conta, conferir o cadastro, responder a você e, quando houver trabalho, chamar e pagar. É o que a lei chama de execução de contrato e dos passos antes dele.',
-            'Mandar aviso de vaga pelo WhatsApp. Só com a sua autorização, que você retira quando quiser.',
+            'Mandar aviso de vaga pelo WhatsApp. Só com a sua autorização, que você retira quando quiser. Sem ela, a conta funciona do mesmo jeito, só sem os avisos.',
             'Evitar fraude e proteger contas, por exemplo travando a entrada depois de várias senhas erradas. É interesse legítimo nosso e de quem usa o site.',
             'Falar com o contato de emergência, só em caso de emergência, para proteger a sua vida e a sua saúde.',
             'Guardar a prova dos aceites e cumprir ordem de autoridade. É obrigação da lei e defesa de direitos.',
@@ -110,7 +111,9 @@ const SECTIONS: LegalSection[] = [
     title: 'Foto do rosto e decisões',
     body: (
       <>
-        <p>Uma pessoa da equipe olha a foto do rosto e compara com a do documento. Não usamos reconhecimento facial.</p>
+        <p>
+          Uma pessoa da equipe olha a foto do rosto. Se você é motoboy, ela compara com a foto da CNH. Não usamos reconhecimento facial.
+        </p>
         <p>
           O sistema mostra o que falta no cadastro. Quem aprova, pede correção ou recusa é sempre uma pessoa, e você pode pedir que a
           decisão seja revista.
@@ -163,6 +166,14 @@ const SECTIONS: LegalSection[] = [
         <p>
           As cópias de segurança do sistema podem ter esses dados por até 30 dias depois da exclusão. Passado o prazo, também são apagadas.
         </p>
+        <p>
+          A exclusão pela conta não alcança as conversas que você teve com a equipe por WhatsApp e por e-mail, nem as listas que a equipe
+          baixou para trabalhar, com nome, contato, cidade e situação do cadastro. Para apagarmos também, escreva para <MailLink />.
+        </p>
+        <p>
+          O contato de restaurante fica guardado até alguém do restaurante pedir para apagar. O registro de uso do site não tem o seu nome,
+          e a parte mais antiga é apagada conforme ele cresce.
+        </p>
       </>
     ),
   },
@@ -191,12 +202,13 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Pela Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode ver, corrigir, levar e apagar seus dados, saber com quem foram
-          divididos, pedir a revisão de uma decisão e retirar uma autorização que deu.
+          Pela Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode confirmar se temos dados seus, ver, corrigir, levar e apagar
+          esses dados, pedir para bloquear ou tornar anônimo o que não for necessário, saber com quem foram divididos, pedir a revisão de
+          uma decisão, não dar uma autorização e retirar a que deu.
         </p>
         <Items>
           {[
-            'Para ver e corrigir, entre na sua conta e abra "Seu cadastro".',
+            'Para ver e corrigir, entre na sua conta e abra "Seu cadastro". Se o cadastro foi recusado, escreva para nós, no endereço abaixo.',
             'Para parar de receber avisos de vaga, desligue na sua conta.',
             'Para apagar tudo, entre na sua conta e toque em "Excluir meu cadastro".',
             <>

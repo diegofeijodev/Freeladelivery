@@ -86,7 +86,7 @@ function Form({ onSent }: { onSent: (values: Values) => void }) {
   const needsCourier = useWatch({ control, name: 'functions' }).includes('courier');
 
   return (
-    <form onSubmit={form.onSubmit} noValidate className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
+    <form method="post" onSubmit={form.onSubmit} noValidate className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
       <div className="empty:hidden sm:col-span-2">
         <ErrorSummary summary={form.summary} />
       </div>

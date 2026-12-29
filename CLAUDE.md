@@ -48,9 +48,11 @@ Está em `docs/design/sistema-visual.md`, com os motivos. O resumo do que **não
 
 - Nada de degradê, brilho, vidro, sombra em todo cartão, emoji, selo em cima de título nem palavra colorida no meio da frase.
 - Sem caixa alta, sem travessão, sem "A · B · C", sem exclamação, sem seta em botão.
-- Sem foto de banco de imagem. Foto só quando houver de motoboy e restaurante de verdade.
+- Sem foto de banco de imagem. A única exceção é a da capa, que o Denner mandou: não é de motoboy de verdade, por isso leva "Imagem ilustrativa". Trocar quando houver foto real, e aí tirar o aviso.
 - Botão não fica apagado: a pessoa toca e lê o que falta.
 - Número na tela diz o que é, a conta e de onde veio.
+- Botão principal é preto com texto amarelo. Sobre a faixa preta, tem só borda e texto amarelos (`onInk`).
+- CNH, EAR e curso só aparecem na etapa "CNH e moto" (RN-014). O cadastro não pede CEP nem endereço (ADR 0013).
 - Amarelo é da marca. Situação tem cor própria, sempre com ícone e palavra.
 
 ## O que não existe ainda

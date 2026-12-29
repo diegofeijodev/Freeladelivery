@@ -10,6 +10,9 @@ bucket=$(sed -n 's/^BACKUP_BUCKET=//p' .env)
 compose exec -T postgres pg_restore --list <"$dump" >/dev/null || { echo "A cópia não abre: $dump"; exit 1; }
 [ "${CONFIRMO:-}" = sim ] || { echo "Isto troca o banco no ar pela cópia $dump. Se é isso mesmo, rode de novo com CONFIRMO=sim na frente."; exit 1; }
 
+# Quem pediu para sair depois da cópia volta com ela. Guarda os ids para avisar no fim.
+sql() { compose exec -T postgres psql -U delivery -d delivery -Atc "$1" </dev/null; }
+gone=$(sql "SELECT string_agg(DISTINCT subject_id::text, ',') FROM audit_events WHERE action IN ('account_deleted', 'restaurant_deleted')")
 compose stop api
 # O que está no ar agora fica guardado ao lado, para o caso de a cópia ser a errada.
 compose exec -T postgres pg_dump -U delivery -d delivery -Fc </dev/null >"backups/delivery-$(date -u +%Y%m%d-%H%M%S)-antes-da-volta.dump"
@@ -26,4 +29,6 @@ missing=0
 while read -r key; do
   [ -z "$key" ] || compose exec -T api test -f "/data/documents/$key" </dev/null || { echo "Falta o arquivo $key"; missing=$((missing + 1)); }
 done <<<"$rows"
+back=$(sql "SELECT 'delete-professional.js ' || id FROM users WHERE id = ANY('{$gone}') UNION ALL SELECT 'delete-restaurant.js ' || id FROM restaurant_interests WHERE id = ANY('{$gone}')")
+[ -z "$back" ] || printf 'APAGUE DE NOVO, já tinham saído (compose exec api node dist/scripts/COMANDO --staff E-MAIL):\n%s\n' "$back"
 echo "A cópia está no ar. Documentos no banco sem arquivo: $missing."

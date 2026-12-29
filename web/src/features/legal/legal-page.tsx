@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { isoToDate } from '@/lib/masks';
 import { LEGAL_VERSION, SUPPORT_EMAIL } from '@/lib/site';
-import { SiteFooter, SiteHeader } from '@/ui/header';
+import { SiteFooter } from '@/ui/footer';
+import { SiteHeader } from '@/ui/header';
 
 export interface LegalSection {
   id: string;

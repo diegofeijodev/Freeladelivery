@@ -48,7 +48,7 @@ export function LoginForm({ returnTo }: { returnTo: string | null }) {
   const keep = () => rememberIdentifier(form.getValues('identifier'));
 
   return (
-    <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
+    <form method="post" onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
       <h1 className="type-title">Entrar</h1>
       {returnTo && <p className="-mt-3 text-ink-2">Entre na sua conta para continuar.</p>}
       <Field name="identifier" label="WhatsApp ou e-mail">
@@ -109,7 +109,7 @@ export function ForgotForm({ supportButton }: { supportButton: React.ReactNode }
     );
   }
   return (
-    <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
+    <form method="post" onSubmit={form.onSubmit} noValidate className="flex flex-col gap-6">
       <Field name="identifier" label="WhatsApp ou e-mail" error={form.errorOf('identifier')}>
         <TextInput
           inputMode="email"
