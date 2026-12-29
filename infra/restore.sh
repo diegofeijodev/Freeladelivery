@@ -17,7 +17,10 @@ gone=$(sql "SELECT string_agg(DISTINCT subject_id::text, ',') FROM audit_events 
 compose stop api
 # O que está no ar agora fica guardado ao lado, para o caso de a cópia ser a errada.
 compose exec -T postgres pg_dump -U delivery -d delivery -Fc </dev/null >"backups/delivery-$(date -u +%Y%m%d-%H%M%S)-antes-da-volta.dump"
-compose exec -T postgres pg_restore -U delivery -d delivery --clean --if-exists --no-owner --single-transaction --exit-on-error <"$dump"
+# Esvazia e volta em uma transação só. O --clean do pg_restore não serve: ele para no que o banco ganhou depois da cópia.
+compose exec -T postgres sh -c 'umask 077 && export PGOPTIONS="-c client_min_messages=warning" && pg_restore --no-owner -f /tmp/volta.sql && psql -qX -1 -v ON_ERROR_STOP=1 -U delivery -d delivery \
+  -c "DROP SCHEMA public CASCADE" -c "CREATE SCHEMA public" -f /tmp/volta.sql >/dev/null; r=$?; rm -f /tmp/volta.sql; exit $r' <"$dump" ||
+  { echo "A volta falhou, e o banco ficou como estava. Ligando a API de novo."; compose up -d --wait --wait-timeout 120; exit 1; }
 if [ -n "$bucket" ]; then
   volume=$(docker volume inspect -f '{{.Mountpoint}}' "$(compose config --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["volumes"]["documents"]["name"])')")
   # Só traz o que falta. A API roda com o usuário 1000, e o que o sudo cria seria do root.
