@@ -17,6 +17,8 @@ const NAV_LINK = 'tap whitespace-nowrap font-semibold underline-offset-4 hover:u
 interface NavItem {
   href: string;
   label: string;
+  /** Fica só no menu do celular: no computador, a seção já está na primeira tela e o toque não levaria a lugar nenhum. */
+  menuOnly?: boolean;
 }
 
 /** Faixa branca das páginas abertas. Fica no topo enquanto a página rola. No celular, os atalhos vão para o menu. */
@@ -59,12 +61,14 @@ export function SiteHeader({ links, action = SIGNUP }: { links: NavItem[]; actio
             </a>
           )}
         </div>
-        <nav aria-label="Principal" className="flex items-center gap-4 max-lg:hidden xl:gap-9">
-          {links.map(({ href, label }) => (
-            <Link key={href} href={href} className={NAV_LINK}>
-              {label}
-            </Link>
-          ))}
+        <nav aria-label="Principal" className="flex items-center gap-6 max-lg:hidden xl:gap-9">
+          {links
+            .filter(({ menuOnly }) => !menuOnly)
+            .map(({ href, label }) => (
+              <Link key={href} href={href} className={NAV_LINK}>
+                {label}
+              </Link>
+            ))}
         </nav>
         <div className="flex items-center gap-2 sm:gap-6">
           <Link href="/entrar" className={clsx(NAV_LINK, 'max-sm:hidden')}>
@@ -90,7 +94,7 @@ export function SiteHeader({ links, action = SIGNUP }: { links: NavItem[]; actio
         id="menu"
         aria-label="Menu"
         hidden={!open}
-        className="absolute inset-x-0 top-full border-b border-line bg-paper shadow-float lg:hidden"
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-line bg-paper shadow-float lg:hidden"
       >
         <ul className="wrap divide-y divide-line py-2">
           {[...links, { href: '/entrar', label: 'Entrar' }].map(({ href, label }) => (

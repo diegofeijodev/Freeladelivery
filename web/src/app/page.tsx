@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 const LINKS = [
-  { href: '#valores', label: 'Valores' },
+  { href: '#valores', label: 'Valores', menuOnly: true },
   { href: '#requisitos', label: 'O que precisa' },
   { href: '#como-funciona', label: 'Como funciona' },
   { href: '#perguntas', label: 'Perguntas' },

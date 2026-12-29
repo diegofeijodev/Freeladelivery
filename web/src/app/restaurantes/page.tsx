@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 const LINKS = [
-  { href: '#custo', label: 'Quanto custa' },
+  { href: '#custo', label: 'Quanto custa', menuOnly: true },
   { href: '/', label: 'Sou motoboy' },
 ];
 
