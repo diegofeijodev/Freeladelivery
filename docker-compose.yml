@@ -1,0 +1,28 @@
+# Desenvolvimento: só o Postgres (API e web rodam fora do Docker).
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: freela-delivery-postgres
+    environment:
+      POSTGRES_USER: delivery
+      POSTGRES_PASSWORD: delivery
+      POSTGRES_DB: delivery
+    ports:
+      - '127.0.0.1:5441:5432'
+    volumes:
+      - freela_delivery_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U delivery -d delivery']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+# Sub-rede fixa: a faixa automática do Docker já caiu em 192.168.0.0/20 nesta máquina e derrubou o Wi-Fi.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.63.0.0/24
+
+volumes:
+  freela_delivery_pgdata:
