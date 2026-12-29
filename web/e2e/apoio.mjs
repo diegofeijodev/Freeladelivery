@@ -124,7 +124,7 @@ export function makeCnpj() {
 export function makePerson() {
   const whatsapp = makePhone();
   return {
-    name: `Teste Automático ${whatsapp.slice(-4)}`,
+    name: `Teste Automático ${whatsapp.slice(-8)}`,
     whatsapp,
     email: `teste.${whatsapp}@example.com`,
     password: 'moto-amarela-7',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { isMobile } from '@/lib/checks';
 import { digits, maskCep, maskPhone } from '@/lib/masks';
 import { CEP_SHORT } from '@/lib/rules';
@@ -17,34 +17,52 @@ const errorOf = (ask: Ask, typed: string): string | undefined => {
   return isMobile(typed) ? undefined : 'Confira o WhatsApp. Ele tem DDD e 9 números, como (11) 98765-4321.';
 };
 
+/** A pergunta do CEP ganha um lugar no histórico: o botão voltar do celular volta para o WhatsApp em vez de sair do site. */
+const atCep = () => (window.history.state as { ask?: Ask } | null)?.ask === 'cep';
+
 /** Uma pergunta por vez, no mesmo lugar da capa. Nada vai para o servidor aqui: a conta só nasce em "Crie sua conta". */
 export function StartForm() {
   const router = useRouter();
   const [typed, setTyped] = useState(() => signupDraft() ?? { whatsapp: '', cep: '' });
-  const [ask, setAsk] = useState<Ask>('whatsapp');
+  // Voltou de "Crie sua conta". Ao recarregar a página o rascunho some, e a primeira pergunta é a do WhatsApp.
+  const [ask, setAsk] = useState<Ask>(() => (signupDraft() && atCep() ? 'cep' : 'whatsapp'));
   /** Trocou de pergunta: o cursor vai junto. Na abertura da página, não. */
   const [moved, setMoved] = useState(false);
   const [shown, setShown] = useState(false);
   const [announced, setAnnounced] = useState('');
   const error = errorOf(ask, typed[ask]);
 
-  const go = (next: Ask) => {
+  const go = useCallback((next: Ask) => {
     setAsk(next);
     setMoved(true);
     setShown(false);
     setAnnounced('');
-  };
+  }, []);
+  const answered = isMobile(typed.whatsapp);
+  useEffect(() => {
+    const follow = () => go(atCep() && answered ? 'cep' : 'whatsapp');
+    window.addEventListener('popstate', follow);
+    return () => window.removeEventListener('popstate', follow);
+  }, [answered, go]);
+  const changedAt = useRef(0);
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    // O segundo toque de um toque duplo cai na pergunta seguinte, ainda vazia.
+    if (ask === 'cep' && !typed.cep && event.timeStamp - changedAt.current < 500) {
+      return document.getElementById(fieldId('cep'))?.focus();
+    }
     if (error) {
       setShown(true);
       // Com "Ir" no teclado o foco já está no campo, e o leitor de tela não diria nada.
       setAnnounced(error);
       return document.getElementById(fieldId(ask))?.focus();
     }
-    if (ask === 'whatsapp') return go('cep');
+    // Guarda já no WhatsApp: "Cadastre-se", no topo, também leva o número para "Crie sua conta".
     saveSignupDraft(typed);
-    router.push('/cadastro');
+    if (ask === 'cep') return router.push('/cadastro');
+    if (!atCep()) window.history.pushState({ ask: 'cep' }, '');
+    changedAt.current = event.timeStamp;
+    go('cep');
   };
   const input = {
     enterKeyHint: 'go',
@@ -91,7 +109,12 @@ export function StartForm() {
       ) : (
         <>
           <p className="mt-3">É por ele que sabemos a sua cidade. Depois faltam nome, CPF, e-mail e senha.</p>
-          <TextButton className="mt-4" onClick={() => go('whatsapp')}>
+          <TextButton
+            className="mt-4"
+            // Sem isto o campo perderia o foco, a linha de erro empurraria o botão e o toque se perderia.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => (atCep() ? window.history.back() : go('whatsapp'))}
+          >
             Voltar
           </TextButton>
         </>

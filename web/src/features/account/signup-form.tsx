@@ -43,7 +43,7 @@ export function SignupForm() {
   const enter = useEnter();
   const { say } = useFlash();
   const [draft] = useState(signupDraft);
-  const [editing, setEditing] = useState(!draft);
+  const [editing, setEditing] = useState(!draft?.cep);
 
   useEffect(() => {
     if (me.data) router.replace(homePath(me.data));
@@ -124,7 +124,7 @@ export function SignupForm() {
                 prefix="+55"
                 mask={maskPhone}
                 // Só quando a pessoa tocou em "Mudar". Com erro, o foco é do resumo.
-                autoFocus={Boolean(draft) && !errorOf('whatsapp') && !errorOf('cep')}
+                autoFocus={Boolean(draft?.cep) && !errorOf('whatsapp') && !errorOf('cep')}
                 {...register('whatsapp')}
               />
             </Field>

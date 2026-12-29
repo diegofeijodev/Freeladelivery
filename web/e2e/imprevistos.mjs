@@ -2,7 +2,7 @@
  * O que dá errado no celular de verdade: gesto de voltar, sessão que vence com o formulário aberto, CEP lento, internet que
  * para no meio do envio. Cria uma conta e exclui no fim.
  */
-import { SITE, check, fillAccount, launch, look, makePerson, pdf, phone, pickCity } from './apoio.mjs';
+import { CEP, SITE, check, fillAccount, launch, look, makePerson, pdf, phone, pickCity } from './apoio.mjs';
 
 const problems = [];
 const person = makePerson();
@@ -17,6 +17,7 @@ try {
   await page.goto(`${SITE}/cadastro/funcao`, { waitUntil: 'networkidle' });
   await page.getByRole('checkbox', { name: /Motoboy/ }).check();
   await slowCep();
+  await otherHouse();
   await backGesture();
   await expiredSession();
   await brokenUpload();
@@ -75,6 +76,22 @@ async function slowCep() {
   await page.unroute('**/v1/cep/*');
   if (!(await field('Rua').inputValue())) await field('Rua').fill('Avenida Paulista');
   if (!(await field('Bairro').inputValue())) await field('Bairro').fill('Bela Vista');
+  await field('Número').fill('100');
+}
+
+/** Trocou o CEP e a busca caiu: a rua e o número da casa antiga não podem ser salvos com o CEP novo. */
+async function otherHouse() {
+  console.log('CEP de outra casa, com a busca fora do ar');
+  const headers = { 'access-control-allow-origin': SITE, 'access-control-allow-credentials': 'true' };
+  const json = { error: { code: 'RATE_LIMITED', message: 'Muitas tentativas. Espere um minuto e tente de novo.' } };
+  await page.route('**/v1/cep/*', (route) => route.fulfill({ status: 429, headers, json }));
+  await field('CEP de casa').fill('13201002');
+  await page.getByText('A busca do CEP não respondeu. Escreva o endereço.').waitFor();
+  const left = await Promise.all(['Rua', 'Número', 'Bairro', 'Cidade'].map((label) => field(label).inputValue()));
+  check(left.join('') === '', 'nada do endereço antigo sobra nos campos');
+  await page.unroute('**/v1/cep/*');
+  await field('CEP de casa').fill(CEP);
+  await page.waitForFunction(() => /Paulista/.test(document.getElementById('campo-address-street')?.value ?? ''));
   await field('Número').fill('100');
 }
 

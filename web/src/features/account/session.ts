@@ -8,6 +8,7 @@ import { STEP_CODES, statusCode } from '@/features/registration/codes';
 import { pathAfterLogin } from '@/features/registration/steps';
 import { ApiError, api, apiVoid } from '@/lib/api';
 import { dropAllDrafts } from '@/ui/drafts';
+import { saveSignupDraft } from './signup-draft';
 
 /** Mesmo corpo em entrar, criar conta, senha nova e `GET /v1/auth/me`. */
 export const signedInSchema = z.object({
@@ -57,6 +58,7 @@ export function useLogout() {
       router.replace('/entrar');
       client.clear();
       dropAllDrafts();
+      saveSignupDraft(null);
     },
   });
 }

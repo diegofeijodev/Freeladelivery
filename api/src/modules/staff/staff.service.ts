@@ -47,6 +47,8 @@ export type ExportQuery = z.infer<typeof exportQuery>;
 const DAYS_IN_CHART = 30;
 const STAFF_LINK_HOURS = 24;
 const EXPORT_BATCH = 500;
+/** A ficha e a pessoa saem de duas consultas. Sem a mesma foto do banco, quem exclui a conta entre uma e outra derruba a lista com 500. */
+const ONE_INSTANT = { isolationLevel: 'RepeatableRead' } as const;
 
 const orderOf = (sort: ExportQuery['sort']): Prisma.ProfessionalOrderByWithRelationInput[] =>
   sort === 'newest' ? [{ createdAt: 'desc' }, { userId: 'desc' }] : [{ submittedAt: { sort: 'asc', nulls: 'last' } }, { userId: 'asc' }];
@@ -102,16 +104,19 @@ export class StaffService {
   async list({ page, page_size, ...query }: ListQuery) {
     const today = todaySp();
     const where = await this.whereOf(query);
-    const [total, rows] = await Promise.all([
-      this.prisma.professional.count({ where }),
-      this.prisma.professional.findMany({
-        where,
-        include: REGISTRATION_INCLUDE,
-        orderBy: orderOf(query.sort),
-        skip: (page - 1) * page_size,
-        take: page_size,
-      }),
-    ]);
+    const [total, rows] = await this.prisma.$transaction(
+      [
+        this.prisma.professional.count({ where }),
+        this.prisma.professional.findMany({
+          where,
+          include: REGISTRATION_INCLUDE,
+          orderBy: orderOf(query.sort),
+          skip: (page - 1) * page_size,
+          take: page_size,
+        }),
+      ],
+      ONE_INSTANT,
+    );
     return {
       items: rows.map((row) => ({
         id: row.userId,
@@ -179,7 +184,10 @@ export class StaffService {
     const chosen = await this.prisma.professional.findMany({ where, orderBy: orderOf(query.sort), select: { userId: true } });
     for (let start = 0; start < chosen.length; start += EXPORT_BATCH) {
       const ids = chosen.slice(start, start + EXPORT_BATCH).map(({ userId }) => userId);
-      const found = await this.prisma.professional.findMany({ where: { userId: { in: ids } }, include: REGISTRATION_INCLUDE });
+      const [found] = await this.prisma.$transaction(
+        [this.prisma.professional.findMany({ where: { userId: { in: ids } }, include: REGISTRATION_INCLUDE })],
+        ONE_INSTANT,
+      );
       const byId = new Map(found.map((row) => [row.userId, row]));
       for (const id of ids) {
         const row = byId.get(id);

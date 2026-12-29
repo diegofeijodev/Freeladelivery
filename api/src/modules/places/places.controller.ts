@@ -2,7 +2,7 @@ import { Controller, Get, Header, Param } from '@nestjs/common';
 import { z } from 'zod';
 import { Public } from '../../common/auth/auth.decorators';
 import { AppError } from '../../common/errors/app-error';
-import { body, line } from '../../common/http/fields';
+import { CEP_INVALID, body, line } from '../../common/http/fields';
 import { PerMinute } from '../../common/http/limits';
 import { ZodQuery } from '../../common/http/zod';
 import { onlyDigits } from '../../domain/cpf';
@@ -34,8 +34,7 @@ export class PlacesController {
   @Get('cep/:cep')
   cep(@Param('cep') value: string) {
     const cep = onlyDigits(value);
-    if (cep.length !== 8)
-      throw new AppError(422, 'VALIDATION_ERROR', 'Confira os campos marcados.', { cep: 'Digite o CEP com 8 números.' });
+    if (cep.length !== 8) throw new AppError(422, 'VALIDATION_ERROR', 'Confira os campos marcados.', { cep: CEP_INVALID });
     return this.places.findCep(cep);
   }
 }

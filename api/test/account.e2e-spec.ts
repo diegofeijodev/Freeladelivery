@@ -85,6 +85,8 @@ describe('conta e senha', () => {
       [{ city_id: 1 }, 'city_id'],
       [{ cpf: '111.111.111-11' }, 'cpf'],
       [{ cep: '1320' }, 'cep'],
+      [{ cep: undefined }, 'cep'],
+      [{ cep: undefined, city_id: JUNDIAI }, 'cep'],
     ] as const) {
       const one = await server.call('POST', '/v1/auth/signup', { body: signupInput(changes) });
       expect([one.status, Object.keys(one.body.error.fields)]).toEqual([422, [field]]);
@@ -104,6 +106,21 @@ describe('conta e senha', () => {
     const found = await signUp(server, { cep: '01001000' });
     const { body } = await server.call('GET', '/v1/registration', { cookie: found.cookie });
     expect(body.account).toMatchObject({ cep: '01001000', city: { name: 'São Paulo' } });
+  });
+
+  it('a página que ficou aberta de antes, sem CEP nem endereço, manda atualizar', async () => {
+    const signup = signupInput({
+      cep: undefined,
+      city_id: JUNDIAI,
+      accepted_terms_version: '2026-12-29.2',
+      accepted_privacy_version: '2026-12-29.2',
+    });
+    const old = await server.call('POST', '/v1/auth/signup', { body: signup });
+    expect([old.status, old.body.error.message]).toEqual([409, 'Os termos mudaram. Atualize a página e confira de novo.']);
+    const { cookie } = await signUp(server);
+    const { address: _, ...data } = PERSONAL;
+    const step = await server.call('PUT', '/v1/registration/personal', { cookie, body: data });
+    expect([step.status, step.body.error.fields]).toEqual([422, { address: 'Atualize a página para preencher o endereço.' }]);
   });
 
   it('quem criou a conta quando o CEP não era pedido entra e completa o endereço em "Seus dados"', async () => {

@@ -23,7 +23,8 @@ export const signupBody = body({
   name: fullName,
   cpf: fields.cpf,
   whatsapp: mobile,
-  cep: fields.cep,
+  // Obrigatório, mas quem cobra é `signup`: a página antiga não manda o CEP e precisa ler antes que os termos mudaram.
+  cep: fields.cep.optional(),
   // Só quando a busca do CEP não respondeu: aí a pessoa escolhe a cidade na lista.
   city_id: cityId.nullish(),
   email,
@@ -88,16 +89,18 @@ export class AuthService {
     if (input.accepted_terms_version !== LEGAL_VERSIONS.terms || input.accepted_privacy_version !== LEGAL_VERSIONS.privacy) {
       throw new AppError(409, 'LEGAL_VERSION_OUTDATED', 'Os termos mudaram. Atualize a página e confira de novo.');
     }
-    // Antes do CEP: quem já tem conta não pode depender de um serviço de fora para entrar.
+    const { cep } = input;
+    if (!cep) throw new AppError(422, 'VALIDATION_ERROR', 'Confira os campos marcados.', { cep: fields.CEP_INVALID });
+    // Antes da busca do CEP: quem já tem conta não pode depender de um serviço de fora para entrar.
     if (await this.accounts.exists(input)) return this.existingAccount(input);
     if (input.city_id) await this.places.requireCity(input.city_id);
-    const cityId = input.city_id ?? (await this.places.cityOfCep(input.cep));
+    const cityId = input.city_id ?? (await this.places.cityOfCep(cep));
     const identity = { name: input.name, email: input.email, whatsapp: input.whatsapp };
     const passwordHash = await hashPassword(input.password);
     try {
       const { userId, session } = await this.prisma.$transaction(async (tx) => {
         const user = await this.accounts.create(tx, identity, passwordHash);
-        const { cpf, cep, whatsapp_opt_in: whatsappOptIn, source } = input;
+        const { cpf, whatsapp_opt_in: whatsappOptIn, source } = input;
         await this.registrations.createFor(tx, user.id, { cityId, cpf, cep, whatsappOptIn, source });
         await this.accounts.addConsent(tx, user.id, 'terms', true, ip);
         await this.accounts.addConsent(tx, user.id, 'privacy', true, ip);

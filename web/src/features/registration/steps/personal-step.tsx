@@ -98,6 +98,8 @@ export function PersonalStep(props: StepProps) {
   const young = isCourier(registration) && birth !== null && fullYears(birth, today()) >= 18 && fullYears(birth, today()) < 21;
 
   const searched = useRef(saved?.address.cep ?? '');
+  /** De qual CEP é o endereço que está nos campos. */
+  const owner = useRef('');
   const request = useRef<AbortController>(null);
   useEffect(() => () => request.current?.abort(), []);
 
@@ -115,6 +117,12 @@ export function PersonalStep(props: StepProps) {
     const abort = new AbortController();
     request.current = abort;
     set('searching');
+    // CEP de outra casa: nada do endereço antigo pode sobrar, nem o número, nem se a busca não responder.
+    if (code !== owner.current) {
+      for (const name of ['street', 'number', 'complement', 'district'] as const) setValue(`address.${name}`, '');
+      setValue('address.city', null);
+    }
+    owner.current = code;
     try {
       const found = await api(`/v1/cep/${code}`, cepWire, { signal: abort.signal });
       if (abort.signal.aborted) return;
@@ -140,6 +148,7 @@ export function PersonalStep(props: StepProps) {
     // O CEP veio da criação da conta, e o endereço ainda não.
     const fromAccount = typed.lookup === 'empty' && digits(typed.cep).length === 8;
     searched.current = interrupted || fromAccount ? '' : digits(typed.cep);
+    owner.current = searched.current;
     if (interrupted) void find(typed.cep);
     if (fromAccount) {
       void find(typed.cep).then(() => {

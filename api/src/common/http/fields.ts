@@ -72,7 +72,7 @@ export const cpf = formatted('Digite seu CPF.', 'Confira o CPF. Algum número n�
   isValidCpf(value) ? onlyDigits(value) : null,
 );
 
-const CEP_INVALID = 'Digite o CEP com 8 números.';
+export const CEP_INVALID = 'Digite o CEP com 8 números.';
 export const cep = formatted(CEP_INVALID, CEP_INVALID, (value) => (onlyDigits(value).length === 8 ? onlyDigits(value) : null));
 
 export const fullName = formatted('Digite seu nome completo.', 'Digite nome e sobrenome, como estão no seu documento.', (value) => {
@@ -85,8 +85,9 @@ export const newPassword = text('Crie uma senha.')
   .min(PASSWORD_MIN, 'Use pelo menos 8 letras, números ou sinais.')
   .refine(fitsBcrypt, 'Esta senha é longa demais. Use uma menor.');
 
-/** Objeto que recusa campo desconhecido, como pede o contrato. */
-export const body = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict('Campo desconhecido.');
+/** Objeto que recusa campo desconhecido, como pede o contrato. `missing` é a frase para quando o objeto inteiro não veio. */
+export const body = <T extends z.ZodRawShape>(shape: T, missing?: string) =>
+  z.object(shape, { required_error: missing }).strict('Campo desconhecido.');
 
 export const pageQuery = {
   page: z.coerce

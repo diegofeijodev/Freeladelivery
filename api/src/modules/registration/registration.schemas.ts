@@ -61,14 +61,18 @@ export const personalBody = body({
     if (age > 100 || age < 0) issue(context, [], BIRTH_INVALID);
     else if (age < 18) issue(context, [], 'O cadastro é para quem tem 18 anos ou mais.');
   }),
-  address: body({
-    cep,
-    street: line(2, 160, 'Digite a rua.'),
-    number: line(1, 10, 'Digite o número. Se não tiver, escreva S/N.'),
-    complement: optionalLine(80),
-    district: line(2, 80, 'Digite o bairro.'),
-    city_id: cityId,
-  }),
+  address: body(
+    {
+      cep,
+      street: line(2, 160, 'Digite a rua.'),
+      number: line(1, 10, 'Digite o número. Se não tiver, escreva S/N.'),
+      complement: optionalLine(80),
+      district: line(2, 80, 'Digite o bairro.'),
+      city_id: cityId,
+    },
+    // Só a página de antes do ADR 0014, ainda aberta, manda os dados sem o endereço.
+    'Atualize a página para preencher o endereço.',
+  ),
 });
 export type PersonalBody = z.infer<typeof personalBody>;
 

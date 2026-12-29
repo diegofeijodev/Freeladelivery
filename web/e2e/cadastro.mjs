@@ -62,11 +62,13 @@ async function signUpAndSend() {
   check((await page.locator('#campo-whatsapp-erro').innerText()) === empty, 'campo vazio explica o que fazer');
   check((await page.locator('#comecar').getByRole('alert').innerText()) === empty, 'o leitor de tela também ouve o que faltou');
   await page.getByLabel('WhatsApp com DDD').fill(person.whatsapp);
-  await page.getByRole('button', { name: 'Começar cadastro' }).first().click();
+  await page.getByRole('button', { name: 'Começar cadastro' }).first().dblclick();
   const cep = page.getByLabel('Agora, o CEP de casa');
   await cep.waitFor();
+  check((await page.locator('#campo-cep-erro').count()) === 0, 'dois toques seguidos não acusam erro na pergunta do CEP');
   check(await cep.evaluate((input) => input === document.activeElement), 'depois do WhatsApp vem o CEP, com o cursor nele');
   await look(page, 'capa-cep', problems);
+  await page.waitForTimeout(600); // Antes disso, o toque com o campo vazio conta como o segundo de um toque duplo.
   await page.getByRole('button', { name: 'Continuar' }).click();
   check((await page.locator('#campo-cep-erro').innerText()) === 'Digite o CEP com 8 números.', 'CEP vazio explica o que fazer');
   await page.locator('#comecar').getByRole('button', { name: 'Voltar' }).click();
@@ -74,6 +76,11 @@ async function signUpAndSend() {
     (await page.getByLabel('WhatsApp com DDD').inputValue()).replace(/\D/g, '') === person.whatsapp,
     'dá para voltar e o número continua lá',
   );
+  await page.getByRole('button', { name: 'Começar cadastro' }).first().click();
+  await cep.waitFor();
+  await page.goBack();
+  await page.getByLabel('Seu WhatsApp com DDD').waitFor();
+  check(new URL(page.url()).pathname === '/', 'o gesto de voltar no CEP volta para o WhatsApp, sem sair do site');
   await page.getByRole('button', { name: 'Começar cadastro' }).first().click();
   await cep.fill(CEP);
   await page.getByRole('button', { name: 'Continuar' }).click();

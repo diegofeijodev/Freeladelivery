@@ -23,7 +23,7 @@ const problems = [];
 const WRONG_LOGIN = /ou senha não conferem/;
 const WRONG_PASSWORD = 'Senha não confere. Tente de novo.';
 const person = makePerson();
-const restaurant = `Cantina Teste ${person.whatsapp.slice(-4)}`;
+const restaurant = `Cantina Teste ${person.whatsapp.slice(-8)}`;
 const browser = await launch();
 try {
   const mobile = await phone(browser, problems);

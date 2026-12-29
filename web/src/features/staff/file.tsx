@@ -193,7 +193,7 @@ function OtherData({ file }: { file: RegistrationFile }) {
           'Aceites',
           consents.map(({ kind, version, granted, created_at: at }): [string, string] => [
             CONSENT_LABEL[kind] ?? kind,
-            granted ? `aceitou a versão ${isoToDate(version)}, em ${stamp(at)}` : `não quer, em ${stamp(at)}`,
+            granted ? `aceitou a versão ${isoToDate(version)}${version?.slice(10) ?? ''}, em ${stamp(at)}` : `não quer, em ${stamp(at)}`,
           ]),
         )}
         {group('Cadastro', [

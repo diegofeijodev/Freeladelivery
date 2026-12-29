@@ -2,6 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
+import { saveSignupDraft } from '@/features/account/signup-draft';
 import { ApiError, apiVoid } from '@/lib/api';
 import { Button, ButtonLink } from '@/ui/button';
 import { dropAllDrafts } from '@/ui/drafts';
@@ -22,6 +23,7 @@ export function DeletePage({ onDeleted }: { onDeleted: () => void }) {
       await apiVoid('/v1/account/delete', { method: 'POST', body });
       onDeleted();
       dropAllDrafts();
+      saveSignupDraft(null);
       client.removeQueries({ queryKey: ['registration'] });
       client.removeQueries({ queryKey: ['document'] });
     },
