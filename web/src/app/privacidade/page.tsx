@@ -15,9 +15,9 @@ const SECTIONS: LegalSection[] = [
       <>
         <Items>
           {[
-            'Conta: nome, WhatsApp, e-mail, cidade em que quer trabalhar e senha. A senha fica embaralhada, e ninguém da equipe consegue ler.',
+            'Conta: nome, CPF, WhatsApp, e-mail, CEP, cidade em que quer trabalhar e senha. A senha fica embaralhada, e ninguém da equipe consegue ler.',
             'Funções que você marcou e por qual divulgação chegou, quando o endereço do anúncio diz.',
-            'Dados pessoais: CPF, data de nascimento e endereço.',
+            'Dados pessoais: data de nascimento e endereço.',
             'CNH: número, categoria, validade, data em que tirou a categoria A, observação de atividade remunerada (EAR) e situação do curso de motofrete.',
             'Moto: modelo, ano, placa, tipo de placa, se é sua, alugada ou emprestada e se o dono autorizou o uso para entregas.',
             'Horários em que você pode trabalhar e até que distância entrega.',

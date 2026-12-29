@@ -46,8 +46,8 @@ const schemaFor = (ownWhatsapp: string) =>
     });
 
 /** O que já sabemos da pessoa vira sugestão de chave. Só a aleatória precisa ser colada. */
-const suggested = (type: PixType, { personal, account }: Registration): string =>
-  ({ cpf: maskCpf(personal?.cpf ?? ''), phone: maskPhone(account.whatsapp), email: account.email, random: '' })[type];
+const suggested = (type: PixType, { account }: Registration): string =>
+  ({ cpf: maskCpf(account.cpf ?? ''), phone: maskPhone(account.whatsapp), email: account.email, random: '' })[type];
 const shown = (type: PixType, key: string) => INPUT[type].mask?.(key) ?? key;
 
 export function PayoutStep(props: StepProps) {

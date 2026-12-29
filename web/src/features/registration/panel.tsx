@@ -27,27 +27,31 @@ import {
   type StepCode,
 } from './codes';
 import { change, useKeepRegistration } from './data';
-import { homePath, stepPath, stepsFor, type FormStep } from './steps';
+import { resumePath, stepPath, stepsFor, type FormStep } from './steps';
 
 const pathOf = (step: StepCode): string =>
   step === 'account' ? '/painel/conta' : step === 'documents' ? '/painel/documentos' : `${stepPath(step as FormStep)}?de=painel`;
 
 export function Panel({ registration }: { registration: Registration }) {
-  const editable = registration.status !== 'rejected';
-  const steps: StepCode[] = editable ? stepsFor(isCourier(registration)).filter((step) => step !== 'review') : ['account'];
-  const showPending = registration.status === 'submitted' || registration.status === 'changes_requested';
+  const { status } = registration;
+  const editable = status !== 'rejected';
+  const draft = status === 'draft';
+  // No cadastro incompleto as etapas já estão na lista do que falta, com a situação de cada uma.
+  const steps: StepCode[] = editable && !draft ? stepsFor(isCourier(registration)).filter((step) => step !== 'review') : ['account'];
+  const showPending = status === 'submitted' || status === 'changes_requested';
   return (
     <main className="wrap grid gap-x-20 gap-y-12 pt-4 pb-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:pt-8 lg:pb-24">
       <div className="min-w-0">
         <FlashLine />
         <Situation registration={registration} />
+        {draft && <StepList registration={registration} />}
         {showPending && <PendingList registration={registration} />}
         {showPending && <AlreadyRight registration={registration} />}
       </div>
       <div className="flex flex-col gap-10 lg:pt-10">
         <section aria-labelledby="seu-cadastro">
           <h2 id="seu-cadastro" className="type-heading">
-            Seu cadastro
+            {draft ? 'Seus dados de acesso' : 'Seu cadastro'}
           </h2>
           <ul className="mt-2 divide-y divide-line">
             {steps.map((step) => (
@@ -102,12 +106,23 @@ function Situation({ registration }: { registration: Registration }) {
   const stillSaved = <p>O resto do seu cadastro continua salvo.</p>;
 
   switch (status) {
-    case 'draft':
+    case 'draft': {
+      const started = next_step !== 'functions';
       return top(
-        'Seu cadastro está salvo',
-        <p>Você parou em &quot;{STEP_LABEL[next_step ?? 'review']}&quot;.</p>,
-        <ButtonLink href={homePath({ is_staff: false, registration: { status, next_step } })}>Continuar cadastro</ButtonLink>,
+        started ? 'Seu cadastro está salvo' : 'Sua conta está pronta',
+        <>
+          {started && <p>Você parou em &quot;{STEP_LABEL[next_step ?? 'review']}&quot;.</p>}
+          <p>Para ver vaga, complete o cadastro. Depois a equipe confere e aprova.</p>
+          <p>
+            Ainda não abrimos vagas em {cityLabel(account.city)}.{' '}
+            <Link href="/painel/conta" className="tap font-semibold whitespace-nowrap underline underline-offset-4">
+              Mudar cidade
+            </Link>
+          </p>
+        </>,
+        <ButtonLink href={resumePath(next_step)}>{started ? 'Continuar cadastro' : 'Completar cadastro'}</ButtonLink>,
       );
+    }
     case 'submitted': {
       const missing = registration.pending.some((p) => p.code.startsWith('document.'));
       const sent = submitted_at ? sentOn(submitted_at) : 'Enviado';
@@ -183,6 +198,52 @@ function Situation({ registration }: { registration: Registration }) {
         />,
       );
   }
+}
+
+/** O que falta para ver vaga, etapa por etapa. Quem diz o que está pronto é a API. */
+function StepList({ registration }: { registration: Registration }) {
+  const steps = registration.steps.filter(({ code }) => code !== 'account');
+  // Sem a função, as outras etapas não abrem: elas mudam conforme o que a pessoa faz.
+  const chose = registration.functions.length > 0;
+  return (
+    <section aria-labelledby="etapas" className="mt-12">
+      <h2 id="etapas" className="type-heading">
+        Falta para ver vaga
+      </h2>
+      <ol className="mt-3 divide-y divide-line">
+        {steps.map(({ code, done }) => {
+          const line = (
+            <>
+              {done ? (
+                <CheckCircleIcon size={24} weight="fill" className="shrink-0 text-success" aria-hidden />
+              ) : (
+                <CircleDashedIcon size={24} className="shrink-0 text-ink-2" aria-hidden />
+              )}
+              <span className="min-w-0 flex-1 group-hover:underline">{code === 'review' ? 'Revisar e enviar' : STEP_LABEL[code]}</span>
+              <span className="text-small text-ink-2">{done ? 'Pronto' : 'Falta'}</span>
+            </>
+          );
+          return (
+            <li key={code}>
+              {chose || code === 'functions' ? (
+                <Link href={stepPath(code as FormStep)} className="group flex min-h-14 items-center gap-3 py-2">
+                  {line}
+                  <CaretRightIcon size={18} weight="bold" className="shrink-0" aria-hidden />
+                </Link>
+              ) : (
+                <div className="flex min-h-14 items-center gap-3 py-2">{line}</div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {!chose && (
+        <p className="mt-3 text-ink-2">
+          Comece por &quot;Sua função&quot;. As outras abrem depois. Quem é motoboy preenche também CNH e moto.
+        </p>
+      )}
+    </section>
+  );
 }
 
 /** O cadastro corrigido não volta sozinho para a fila: quem manda é a pessoa, quando terminar. */

@@ -53,9 +53,25 @@ Os roteiros do navegador criam contas "Teste Automático" e publicam dois valore
 Lista completa em `docs/roadmap.md`, fase 2. O que mais importa:
 
 - `NEXT_PUBLIC_*` entra no site na hora do `build`. Sem `NEXT_PUBLIC_SUPPORT_WHATSAPP`, os botões de ajuda abrem e-mail no lugar do WhatsApp.
-- `COOKIE_DOMAIN` e `TRUSTED_PROXIES` da API precisam combinar com a hospedagem.
+- Site e API ficam em subdomínios do mesmo domínio, por causa do cookie de login. `TRUSTED_PROXIES` da API precisa combinar com a hospedagem.
 - A pasta `STORAGE_DIR` tem CNH e foto de gente. Fora de qualquer pasta pública e dentro da cópia de segurança.
 - Termos e privacidade (`web/src/app/termos` e `privacidade`) precisam da revisão final.
+
+## Produção
+
+O site vai para a Vercel. API, Postgres e HTTPS ficam em uma máquina, por `docker-compose.prod.yml`. Nada de produção fica no repositório: endereço, senha e nome do bucket moram no
+`.env` do servidor (modelo em `infra/prod.env.example`).
+
+| Comando | O que faz |
+|---|---|
+| `sudo bash infra/server-setup.sh` | Prepara um Ubuntu 24.04 novo, no servidor |
+| `HOST=ubuntu@... bash infra/deploy.sh` | Gera a imagem aqui, copia o banco, sobe a API e volta sozinho se ela não responder |
+| `API=... SITE=... TEAM=... bash infra/deploy-web.sh` | Publica o site |
+| `bash infra/backup.sh` | Copia banco e documentos. O cron já roda todo dia |
+| `bash infra/restore-test.sh backups/...dump` | Prova que a cópia volta, em um Postgres à parte |
+
+Na primeira subida, no servidor: `docker compose -f docker-compose.prod.yml exec api node dist/scripts/seed.js` e
+`docker compose -f docker-compose.prod.yml exec api node dist/scripts/create-admin.js --email ... --name "..."`.
 
 ## Por onde começar a ler
 

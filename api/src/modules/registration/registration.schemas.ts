@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import {
   body,
+  cep,
   cityId,
+  cpf,
   day,
   email,
   flag,
@@ -15,7 +17,7 @@ import {
   optionalLine,
   text,
 } from '../../common/http/fields';
-import { isValidCpf, onlyDigits } from '../../domain/cpf';
+import { onlyDigits } from '../../domain/cpf';
 import { addYears, fullYears, todaySp } from '../../domain/dates';
 import { normalizePhone } from '../../domain/phone';
 import { PIX_KEY_TYPES, normalizePixKey } from '../../domain/pix';
@@ -50,19 +52,17 @@ export type AccountPatch = z.infer<typeof accountPatch>;
 export const functionsBody = body({ functions: listOf(JOB_FUNCTIONS, 'Escolha pelo menos uma função.') });
 export type FunctionsBody = z.infer<typeof functionsBody>;
 
-const CPF_INVALID = 'Confira o CPF. Algum número não bate.';
 const BIRTH_INVALID = 'Digite dia, mês e ano do nascimento, como 05/03/1995.';
-const CEP_INVALID = 'Digite o CEP com 8 números.';
 
 export const personalBody = body({
-  cpf: formatted('Digite seu CPF.', CPF_INVALID, (value) => (isValidCpf(value) ? onlyDigits(value) : null)),
+  cpf,
   birth_date: day(BIRTH_INVALID).superRefine((birth, context) => {
     const age = fullYears(birth, todaySp());
     if (age > 100 || age < 0) issue(context, [], BIRTH_INVALID);
     else if (age < 18) issue(context, [], 'O cadastro é para quem tem 18 anos ou mais.');
   }),
   address: body({
-    cep: formatted(CEP_INVALID, CEP_INVALID, (value) => (onlyDigits(value).length === 8 ? onlyDigits(value) : null)),
+    cep,
     street: line(2, 160, 'Digite a rua.'),
     number: line(1, 10, 'Digite o número. Se não tiver, escreva S/N.'),
     complement: optionalLine(80),

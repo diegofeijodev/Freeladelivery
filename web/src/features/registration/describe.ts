@@ -31,8 +31,13 @@ export const functionNames = (functions: Registration['functions']): string => f
 
 type Line = [label: string, value: string];
 
-export const personalLines = ({ personal }: Registration): Line[] => {
-  if (!personal) return [];
+export const personalLines = ({ personal, account }: Registration): Line[] => {
+  if (!personal) {
+    return [
+      ...(account.cpf ? [['CPF', maskCpf(account.cpf)] satisfies Line] : []),
+      ...(account.cep ? [['CEP', maskCep(account.cep)] satisfies Line] : []),
+    ];
+  }
   const { street, number, complement, district, city, cep } = personal.address;
   return [
     ['CPF', maskCpf(personal.cpf)],

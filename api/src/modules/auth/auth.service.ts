@@ -6,6 +6,7 @@ import { OpenedSession, SessionService } from '../../common/auth/session.service
 import { PrismaService } from '../../common/database/prisma.service';
 import { AppError } from '../../common/errors/app-error';
 import { uniqueViolation } from '../../common/errors/unique';
+import * as fields from '../../common/http/fields';
 import { body, cityId, email, flag, fullName, mobile, newPassword, text } from '../../common/http/fields';
 import { LEGAL_VERSIONS } from '../../domain/legal';
 import { MAILER, Mailer } from '../../ports/mailer';
@@ -20,8 +21,11 @@ const LOGIN_EMPTY = 'Digite seu WhatsApp ou e-mail e a senha.';
 
 export const signupBody = body({
   name: fullName,
+  cpf: fields.cpf,
   whatsapp: mobile,
-  city_id: cityId,
+  cep: fields.cep,
+  // Só quando a busca do CEP não respondeu: aí a pessoa escolhe a cidade na lista.
+  city_id: cityId.nullish(),
   email,
   password: newPassword,
   accepted_terms_version: text(TERMS_MISSING).min(1, TERMS_MISSING),
@@ -84,14 +88,17 @@ export class AuthService {
     if (input.accepted_terms_version !== LEGAL_VERSIONS.terms || input.accepted_privacy_version !== LEGAL_VERSIONS.privacy) {
       throw new AppError(409, 'LEGAL_VERSION_OUTDATED', 'Os termos mudaram. Atualize a página e confira de novo.');
     }
-    await this.places.requireCity(input.city_id);
+    // Antes do CEP: quem já tem conta não pode depender de um serviço de fora para entrar.
+    if (await this.accounts.exists(input)) return this.existingAccount(input);
+    if (input.city_id) await this.places.requireCity(input.city_id);
+    const cityId = input.city_id ?? (await this.places.cityOfCep(input.cep));
     const identity = { name: input.name, email: input.email, whatsapp: input.whatsapp };
     const passwordHash = await hashPassword(input.password);
     try {
       const { userId, session } = await this.prisma.$transaction(async (tx) => {
         const user = await this.accounts.create(tx, identity, passwordHash);
-        const { city_id: cityId, whatsapp_opt_in: whatsappOptIn, source } = input;
-        await this.registrations.createFor(tx, user.id, { cityId, whatsappOptIn, source });
+        const { cpf, cep, whatsapp_opt_in: whatsappOptIn, source } = input;
+        await this.registrations.createFor(tx, user.id, { cityId, cpf, cep, whatsappOptIn, source });
         await this.accounts.addConsent(tx, user.id, 'terms', true, ip);
         await this.accounts.addConsent(tx, user.id, 'privacy', true, ip);
         await this.accounts.addConsent(tx, user.id, 'whatsapp', whatsappOptIn, ip);
@@ -99,11 +106,16 @@ export class AuthService {
       });
       return { created: true, session, body: await this.me(userId) };
     } catch (error) {
+      // Dois pedidos ao mesmo tempo passam pela conferência lá de cima. Quem decide é o índice único do banco.
       if (!uniqueViolation(error)) throw error;
-      const repeated = await this.repeatedSignup(input);
-      if (repeated) return { created: false, ...repeated };
-      throw await this.accounts.takenError(identity);
+      return this.existingAccount(input);
     }
+  }
+
+  private async existingAccount(input: SignupBody): Promise<SignedIn & { created: boolean }> {
+    const repeated = await this.repeatedSignup(input);
+    if (repeated) return { created: false, ...repeated };
+    throw await this.accounts.takenError({ email: input.email, whatsapp: input.whatsapp });
   }
 
   /** Tocou no botão, perdeu o sinal e tocou de novo: com os mesmos dados e a senha certa, entra em vez de dar erro. */

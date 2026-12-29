@@ -3,13 +3,13 @@
 import clsx from 'clsx';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { STEP_LABEL, type StepCode } from '@/features/registration/codes';
+import type { StepCode } from '@/features/registration/codes';
 import { ApiError, api } from '@/lib/api';
 import { clock, daysBetween, fullDay, shortDay } from '@/lib/dates';
 import { ButtonLink, TextButton } from '@/ui/button';
 import { ErrorNotice, Skeleton } from '@/ui/feedback';
 import type { RegistrationStatus } from '@/ui/status-badge';
-import { OPEN_STEPS, fetchSummary, registrationPage, type Summary } from './wire';
+import { OPEN_STEPS, STOPPED, fetchSummary, registrationPage, type Summary } from './wire';
 
 const NUMBERS: { status: RegistrationStatus; label: string; about: string; one: string; many: string }[] = [
   { status: 'submitted', label: 'Em análise', about: 'Esperam a equipe', one: 'em análise', many: 'em análise' },
@@ -24,15 +24,6 @@ const NUMBERS: { status: RegistrationStatus; label: string; about: string; one: 
   { status: 'rejected', label: 'Recusados', about: 'Com motivo gravado', one: 'recusado', many: 'recusados' },
   { status: 'draft', label: 'Incompletos', about: 'Contas sem envio', one: 'incompleto', many: 'incompletos' },
 ];
-const STOPPED: Record<(typeof OPEN_STEPS)[number], string> = {
-  functions: 'na função',
-  personal: 'em seus dados',
-  license: 'em CNH e moto',
-  availability: 'nos horários',
-  payout: 'no Pix e emergência',
-  documents: 'nos documentos',
-  review: 'antes de tocar em "Enviar cadastro"',
-};
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const useSummary = () => useQuery({ queryKey: ['staff', 'summary'], queryFn: fetchSummary, staleTime: 0, networkMode: 'always' });
@@ -185,7 +176,7 @@ function Explained({ data, onStep }: { data: Summary; onStep: Props['onStep'] })
             <ul className="mt-2 flex flex-col gap-2 border-l-2 border-ink pl-4">
               {OPEN_STEPS.filter((step) => draft_by_step[step] > 0).map((step) => (
                 <li key={step}>
-                  <TextButton onClick={() => onStep(step)} aria-label={`Ver quem parou em ${STEP_LABEL[step]}`}>
+                  <TextButton onClick={() => onStep(step)} aria-label={`Ver quem parou ${STOPPED[step]}`}>
                     {plural(draft_by_step[step], 'parou', 'pararam')} {STOPPED[step]}
                   </TextButton>
                 </li>

@@ -131,8 +131,17 @@ export const registrationSchema = z.object({
   decision_message: z.string().nullable(),
   next_step: stepCode.nullable(),
   steps: z.array(z.object({ code: stepCode, done: z.boolean() })),
-  account: z.object({ name: z.string(), whatsapp: z.string(), email: z.string(), city, whatsapp_opt_in: z.boolean() }),
+  account: z.object({
+    name: z.string(),
+    whatsapp: z.string(),
+    email: z.string(),
+    cpf: z.string().nullable(),
+    cep: z.string().nullable(),
+    city,
+    whatsapp_opt_in: z.boolean(),
+  }),
   functions: z.array(functionCode),
+  /** Nulo até a etapa "Seus dados" ser salva. Antes disso, o CPF e o CEP estão em `account`. */
   personal: z
     .object({
       cpf: z.string(),

@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 import { cityLabel } from '@/features/places/city';
-import { FUNCTION_LABEL, STEP_LABEL, type StepCode } from '@/features/registration/codes';
+import { FUNCTION_LABEL } from '@/features/registration/codes';
 import { api } from '@/lib/api';
 import { recentDay } from '@/lib/dates';
 import { SITE_URL, whatsappLink } from '@/lib/site';
@@ -16,7 +16,7 @@ import { ActiveFilters, CityFilter, CopyButton, EmptyList, ExportButton, FilterS
 import { firstName } from './messages';
 import { Numbers, useSummary } from './numbers';
 import { cityOfParam, cityParam, toQuery, useDebounced, useFilters } from './use-filters';
-import { missingText, registrationPage, type RegistrationRow } from './wire';
+import { STOPPED, missingText, registrationPage, type RegistrationRow } from './wire';
 
 const PAGE_SIZE = 25;
 const STATUS_LABEL = Object.fromEntries(Object.entries(STATUS).map(([code, { label }]) => [code, label]));
@@ -83,7 +83,7 @@ export function Registrations() {
           onClear={clear}
           items={[
             situacao && { label: STATUS_LABEL[situacao] ?? situacao, remove: () => set({ situacao: null, etapa: null }) },
-            etapa && { label: `Parou em ${STEP_LABEL[etapa as StepCode] ?? etapa}`, remove: () => set({ etapa: null }) },
+            etapa && { label: `Parou ${STOPPED[etapa as keyof typeof STOPPED] ?? etapa}`, remove: () => set({ etapa: null }) },
             city && { label: cityLabel(city), remove: () => set({ cidade: null }) },
             funcao && { label: FUNCTION_LABEL[funcao as keyof typeof FUNCTION_LABEL] ?? funcao, remove: () => set({ funcao: null }) },
           ].filter((item) => item !== null && item !== '')}

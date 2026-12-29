@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { DOCUMENT_LABEL, findDocument, rejectionText, type DocumentKind, type Registration } from '@/features/registration/codes';
-import { uploadDocument, useKeepRegistration } from '@/features/registration/data';
+import { uploadDocument, useKeepRegistration, useRecheckRegistration } from '@/features/registration/data';
 import { ApiError } from '@/lib/api';
 import { sentOn } from '@/lib/dates';
 import { shrinkImage } from '@/lib/shrink-image';
@@ -66,10 +66,13 @@ interface Props {
 /** Um documento: escolher, conferir se dá para ler, enviar e trocar. */
 export function DocumentUpload({ registration, kind, beforeChange, detailed = false, title }: Props) {
   const keep = useKeepRegistration();
+  const recheck = useRecheckRegistration();
   const [state, setState] = useState<State>({ phase: 'idle' });
   const [replacing, setReplacing] = useState(false);
   const [viewing, setViewing] = useState(false);
   const [sentFile, setSentFile] = useState<File>();
+  /** O documento que valia quando a pessoa cancelou um envio. */
+  const [cancelled, setCancelled] = useState<{ id?: string }>();
   const camera = useRef<HTMLInputElement>(null);
   const files = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -102,12 +105,19 @@ export function DocumentUpload({ registration, kind, beforeChange, detailed = fa
   const preview = useObjectUrl(local?.type.startsWith('image/') ? local : undefined);
   const rejected = document?.status === 'rejected';
   const choosing = state.phase === 'idle' && (!document || rejected || replacing);
+  // O cancelamento chegou tarde e a API já tinha guardado o arquivo novo: sai da troca, que mostraria a foto antiga.
+  if (cancelled && document && document.id !== cancelled.id) {
+    setCancelled(undefined);
+    setReplacing(false);
+    setSentFile(undefined);
+  }
   const onlyPdf = kind === 'cnh_digital';
 
   const send = async (file: File) => {
     if (!(await beforeChange())) return go({ phase: 'idle' });
     const abort = new AbortController();
     cancel.current = abort;
+    setCancelled(undefined);
     go({ phase: 'sending', file, percent: 0 });
     try {
       keep(await upload.mutateAsync({ file, signal: abort.signal }));
@@ -115,7 +125,11 @@ export function DocumentUpload({ registration, kind, beforeChange, detailed = fa
       setReplacing(false);
       setState({ phase: 'idle' });
     } catch (error) {
-      if (abort.signal.aborted) return go({ phase: 'idle' });
+      if (abort.signal.aborted) {
+        setCancelled({ id: document?.id });
+        recheck();
+        return go({ phase: 'idle' });
+      }
       const known = error instanceof ApiError && !error.offline ? (error.fields.file ?? error.message) : FAILED;
       setState({ phase: 'failed', file, error: known });
     }

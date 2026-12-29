@@ -1,12 +1,10 @@
-import type { City } from '@/features/places/city';
-
 /**
  * O que a pessoa digitou na página inicial, até criar a conta. Fica só na memória da página: não vai para o endereço, para
  * o histórico nem para o armazenamento do navegador.
  */
 interface SignupDraft {
   whatsapp: string;
-  city: City;
+  cep: string;
 }
 let draft: SignupDraft | null = null;
 let source: string | null = null;

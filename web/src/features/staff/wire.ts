@@ -30,6 +30,16 @@ export const OPEN_STEPS = [
   'documents',
   'review',
 ] as const satisfies readonly StepCode[];
+/** Onde o cadastro incompleto parou, para ler depois de "parou" ou "pararam". */
+export const STOPPED: Record<(typeof OPEN_STEPS)[number], string> = {
+  functions: 'só com a conta criada',
+  personal: 'em seus dados',
+  license: 'em CNH e moto',
+  availability: 'nos horários',
+  payout: 'no Pix e emergência',
+  documents: 'nos documentos',
+  review: 'antes de tocar em "Enviar cadastro"',
+};
 
 const counts = <T extends string>(keys: readonly [T, ...T[]]) =>
   z.object(Object.fromEntries(keys.map((key) => [key, z.number()])) as Record<T, z.ZodNumber>);

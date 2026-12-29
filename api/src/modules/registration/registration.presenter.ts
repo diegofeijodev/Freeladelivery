@@ -80,6 +80,8 @@ export function registrationWire(row: RegistrationRow, today: Day, reader: Reade
       name: row.user.name,
       whatsapp: row.user.whatsapp,
       email: row.user.email,
+      cpf: row.cpf,
+      cep: row.cep,
       city: cityWire(row.city),
       whatsapp_opt_in: row.whatsappOptIn,
     },
@@ -103,8 +105,9 @@ export function registrationWire(row: RegistrationRow, today: Day, reader: Reade
 }
 export type RegistrationWire = ReturnType<typeof registrationWire>;
 
+/** Nulo até a etapa "Seus dados" ser salva. O CPF e o CEP da criação da conta ficam em `account`. */
 function personalWire({ cpf, birthDate, cep, street, number, complement, district, addressCity }: RegistrationRow) {
-  if (cpf === null || addressCity === null) return null;
+  if (birthDate === null || addressCity === null) return null;
   return { cpf, birth_date: dayFromDb(birthDate), address: { cep, street, number, complement, district, city: cityWire(addressCity) } };
 }
 

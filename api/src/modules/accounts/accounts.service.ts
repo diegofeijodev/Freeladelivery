@@ -74,6 +74,10 @@ export class AccountsService {
     return this.prisma.consent.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } });
   }
 
+  async exists({ email, whatsapp }: Pick<AccountIdentity, 'email' | 'whatsapp'>): Promise<boolean> {
+    return (await this.prisma.user.count({ where: { OR: [{ email }, { whatsapp }] } })) > 0;
+  }
+
   /** Diz qual dos dois já tem dono, para a tela marcar o campo certo. */
   async takenError({ email, whatsapp }: Partial<AccountIdentity>, exceptId?: string): Promise<AppError> {
     const taken = (where: Prisma.UserWhereInput) =>

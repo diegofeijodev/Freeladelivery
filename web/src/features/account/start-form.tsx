@@ -2,22 +2,21 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { CityInput } from '@/features/places/city-input';
-import type { City } from '@/features/places/city';
 import { isMobile } from '@/lib/checks';
-import { maskPhone } from '@/lib/masks';
+import { digits, maskCep, maskPhone } from '@/lib/masks';
+import { CEP_SHORT } from '@/lib/rules';
 import { Button, TextLink } from '@/ui/button';
 import { Field, TextInput, fieldId } from '@/ui/field';
 import { saveSignupDraft, signupDraft } from './signup-draft';
 
 export const START_FIELD = fieldId('whatsapp');
 
-/** Os dois campos da página inicial. Nada vai para o servidor aqui: a conta só nasce na etapa 1. */
+/** Os dois campos da página inicial. Nada vai para o servidor aqui: a conta só nasce em "Crie sua conta". */
 export function StartForm() {
   const router = useRouter();
   const [whatsapp, setWhatsapp] = useState(() => signupDraft()?.whatsapp ?? '');
-  const [city, setCity] = useState<City | null>(() => signupDraft()?.city ?? null);
-  const [shown, setShown] = useState({ whatsapp: false, city: false });
+  const [cep, setCep] = useState(() => signupDraft()?.cep ?? '');
+  const [shown, setShown] = useState({ whatsapp: false, cep: false });
 
   const errors = {
     whatsapp: !whatsapp
@@ -25,15 +24,15 @@ export function StartForm() {
       : isMobile(whatsapp)
         ? undefined
         : 'Confira o WhatsApp. Ele tem DDD e 9 números, como (11) 98765-4321.',
-    city: city ? undefined : 'Escolha a cidade na lista.',
+    cep: digits(cep).length === 8 ? undefined : CEP_SHORT,
   };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setShown({ whatsapp: true, city: true });
-    const first = errors.whatsapp ? 'whatsapp' : errors.city ? 'city' : null;
+    setShown({ whatsapp: true, cep: true });
+    const first = errors.whatsapp ? 'whatsapp' : errors.cep ? 'cep' : null;
     if (first) return document.getElementById(fieldId(first))?.focus();
-    if (city) saveSignupDraft({ whatsapp, city });
+    saveSignupDraft({ whatsapp, cep });
     router.push('/cadastro');
   };
 
@@ -51,14 +50,21 @@ export function StartForm() {
           onBlur={() => whatsapp && setShown((s) => ({ ...s, whatsapp: true }))}
         />
       </Field>
-      <Field name="city" label="Cidade onde você quer trabalhar" error={shown.city ? errors.city : undefined}>
-        <CityInput value={city} onChange={setCity} />
+      <Field name="cep" label="CEP de casa" hint="É por ele que sabemos a sua cidade." error={shown.cep ? errors.cep : undefined}>
+        <TextInput
+          inputMode="numeric"
+          autoComplete="postal-code"
+          mask={maskCep}
+          value={cep}
+          onChange={(event) => setCep(event.target.value)}
+          onBlur={() => cep && setShown((s) => ({ ...s, cep: true }))}
+        />
       </Field>
       <Button type="submit" className="mt-1 w-full">
         Começar cadastro
       </Button>
       <TextLink href="/entrar" className="self-start">
-        Já comecei meu cadastro
+        Já tenho conta
       </TextLink>
     </form>
   );

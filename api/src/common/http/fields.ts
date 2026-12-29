@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PASSWORD_MIN, fitsBcrypt } from '../auth/password';
+import { isValidCpf, onlyDigits } from '../../domain/cpf';
 import { isRealDay } from '../../domain/dates';
 import { normalizeMobile } from '../../domain/phone';
 import { tidy } from '../../domain/text';
@@ -65,6 +66,13 @@ export const mobile = formatted(
   'Confira o WhatsApp. Ele tem DDD e 9 números, como (11) 98765-4321.',
   normalizeMobile,
 );
+
+export const cpf = formatted('Digite seu CPF.', 'Confira o CPF. Algum número não bate.', (value) =>
+  isValidCpf(value) ? onlyDigits(value) : null,
+);
+
+const CEP_INVALID = 'Digite o CEP com 8 números.';
+export const cep = formatted(CEP_INVALID, CEP_INVALID, (value) => (onlyDigits(value).length === 8 ? onlyDigits(value) : null));
 
 export const fullName = formatted('Digite seu nome completo.', 'Digite nome e sobrenome, como estão no seu documento.', (value) => {
   const clean = tidy(value);

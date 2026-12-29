@@ -22,7 +22,7 @@ function Block({ id, title, hint, children }: { id: string; title: string; hint:
   );
 }
 
-/** Os blocos de documento desta pessoa. Iguais na etapa 7 e no painel; no painel mostram também a conferência. */
+/** Os blocos de documento desta pessoa. Iguais na etapa "Documentos" e no painel; no painel mostram também a conferência. */
 export function DocumentList(props: Props) {
   const { registration, detailed } = props;
   return (

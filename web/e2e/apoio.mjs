@@ -145,15 +145,24 @@ export async function enter(page, login, password, path) {
   await page.waitForURL(`**${path}`);
 }
 
-/** Cria a conta pela tela e para na segunda etapa. */
-export async function createAccount(page, person) {
+/** Avenida Paulista, São Paulo. Existe de verdade: a API procura no serviço de CEP. */
+export const CEP = '01310100';
+
+/** Preenche "Crie sua conta" e toca no botão. */
+export async function fillAccount(page, person) {
   await page.goto(`${SITE}/cadastro`, { waitUntil: 'networkidle' });
-  await page.getByLabel('Nome completo').fill(person.name);
   await page.getByLabel('WhatsApp com DDD').fill(person.whatsapp);
-  await pickCity(page, 'Cidade onde você quer trabalhar', 'campinas', 'Campinas, SP');
+  await page.getByLabel('CEP de casa').fill(CEP);
+  await page.getByLabel('Nome completo').fill(person.name);
+  await page.getByLabel('CPF').fill(person.cpf);
   await page.getByLabel('E-mail').fill(person.email);
   await page.getByLabel('Senha', { exact: true }).fill(person.password);
   await page.getByRole('checkbox', { name: /Li e aceito/ }).check();
-  await page.getByRole('button', { name: 'Criar conta e continuar' }).click();
-  await page.waitForURL('**/cadastro/funcao');
+  await page.getByRole('button', { name: 'Criar conta' }).click();
+}
+
+/** Cria a conta pela tela e para no painel. */
+export async function createAccount(page, person) {
+  await fillAccount(page, person);
+  await page.waitForURL('**/painel');
 }

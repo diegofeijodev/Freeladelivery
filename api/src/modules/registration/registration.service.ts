@@ -21,6 +21,14 @@ import {
   RADIUS_REQUIRED,
 } from './registration.schemas';
 
+export interface NewRegistration {
+  cityId: number;
+  cpf: string;
+  cep: string;
+  whatsappOptIn: boolean;
+  source: string | null;
+}
+
 export interface Change {
   data?: Prisma.ProfessionalUncheckedUpdateInput;
   /** Etapas cujo dado já conferido mudou de fato. Em cadastro aprovado, devolvem para a análise. */
@@ -33,6 +41,8 @@ const BIRTH_AFTER_CATEGORY_A =
 const invalid = (fields: Record<string, string>) => new AppError(422, 'VALIDATION_ERROR', 'Confira os campos marcados.', fields);
 export const registrationRejected = () =>
   new AppError(409, 'REGISTRATION_REJECTED', 'Seu cadastro não foi aprovado. Fale com a equipe se quiser rever.');
+const CPF_TAKEN = 'Este CPF já está em outro cadastro. Se ele é seu, entre na outra conta ou fale com a equipe.';
+const cpfTaken = () => new AppError(409, 'CPF_TAKEN', CPF_TAKEN, { cpf: CPF_TAKEN });
 export const notCourier = () => invalid({ _: 'Marque a função motoboy antes de preencher a CNH.' });
 
 /** Dono de `professionals` e `courier_profiles`. Toda escrita passa por `write`. */
@@ -45,8 +55,13 @@ export class RegistrationService {
     private readonly places: PlacesService,
   ) {}
 
-  async createFor(db: Prisma.TransactionClient, userId: string, data: { cityId: number; whatsappOptIn: boolean; source: string | null }) {
-    await db.professional.create({ data: { userId, ...data } });
+  /** A conta já nasce com o CPF e o CEP. O resto vem nas etapas. */
+  async createFor(db: Prisma.TransactionClient, userId: string, data: NewRegistration): Promise<void> {
+    try {
+      await db.professional.create({ data: { userId, ...data } });
+    } catch (error) {
+      throw uniqueViolation(error) ? cpfTaken() : error;
+    }
   }
 
   async stateOf(userId: string) {
@@ -155,9 +170,7 @@ export class RegistrationService {
         };
       });
     } catch (error) {
-      if (!uniqueViolation(error)) throw error;
-      const message = 'Este CPF já está em outro cadastro. Se ele é seu, entre na outra conta ou fale com a equipe.';
-      throw new AppError(409, 'CPF_TAKEN', message, { cpf: message });
+      throw uniqueViolation(error) ? cpfTaken() : error;
     }
   }
 

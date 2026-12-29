@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { dateToIso } from './masks';
+import { dateToIso, digits } from './masks';
 import { isEmail, isMobile, isPhone, isValidCnpj, isValidCpf } from './checks';
 
 /** Regras de campo com as frases de docs/design/textos.md. Repetem as da API só para avisar antes de enviar. */
@@ -23,6 +23,8 @@ export const nameRule = required(
 );
 export const phoneRule = z.string().refine(isPhone, 'Confira o telefone. Ele precisa ter DDD.');
 export const cpfRule = required('Digite seu CPF.', isValidCpf, 'Confira o CPF. Algum número não bate.');
+export const CEP_SHORT = 'Digite o CEP com 8 números.';
+export const cepRule = z.string().refine((value) => digits(value).length === 8, CEP_SHORT);
 export const cnpjRule = required('Digite o CNPJ.', isValidCnpj, 'Confira o CNPJ. Algum número ou letra não bate.');
 export const newPasswordRule = z.string().superRefine((value, context) => {
   const message = !value

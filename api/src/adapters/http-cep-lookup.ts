@@ -9,7 +9,8 @@ const missing = z.object({ erro: z.union([z.literal('true'), z.literal(true)]) }
 
 /**
  * ViaCEP primeiro. O OpenCEP entra só quando o ViaCEP falha: ele devolve endereço até para CEP que não existe
- * (99999-999 vira Sarandi, PR), então não serve para desmentir um "não encontrado".
+ * (99999-999 vira Sarandi, PR), então não serve para desmentir um "não encontrado". E quando ele não acha, o CEP pode
+ * existir: só o ViaCEP diz que um CEP não existe.
  */
 export class HttpCepLookup implements CepLookup {
   private readonly logger = new Logger('CEP');
@@ -17,9 +18,11 @@ export class HttpCepLookup implements CepLookup {
   constructor(private readonly request: typeof fetch = fetch) {}
 
   async find(cep: string): Promise<CepAddress | null> {
-    for (const url of [`https://viacep.com.br/ws/${cep}/json/`, `https://opencep.com/v1/${cep}`]) {
+    const [main, backup] = [`https://viacep.com.br/ws/${cep}/json/`, `https://opencep.com/v1/${cep}`];
+    for (const url of [main, backup]) {
       try {
-        return await this.ask(url, cep);
+        const address = await this.ask(url, cep);
+        if (address || url === main) return address;
       } catch (error) {
         this.logger.warn(`${new URL(url).host} falhou: ${error instanceof Error ? error.name : 'erro'}`);
       }

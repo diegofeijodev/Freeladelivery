@@ -16,9 +16,13 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 const STEPS = [
-  { title: 'Faça o cadastro', text: 'Cada etapa fica salva. Dá para parar e continuar depois.' },
+  { title: 'Crie sua conta', text: 'Só pede nome, CPF, WhatsApp, e-mail e CEP.' },
+  { title: 'Complete o cadastro', text: 'CNH, moto, horários, Pix e documentos. Cada etapa fica salva, e dá para continuar depois.' },
   { title: 'A equipe confere os documentos', text: 'Se algo precisar de acerto, você vê o que é e corrige pelo celular.' },
-  { title: 'Espere a vaga na sua cidade', text: 'A equipe chama pelo WhatsApp quem foi aprovado e pediu para receber avisos.' },
+  {
+    title: 'Espere a vaga na sua cidade',
+    text: 'Só vê vaga quem tem o cadastro aprovado. A equipe chama pelo WhatsApp quem pediu para receber avisos.',
+  },
 ];
 
 const QUESTIONS = [

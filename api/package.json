@@ -6,10 +6,10 @@
   "license": "UNLICENSED",
   "scripts": {
     "build": "nest build -p tsconfig.build.json",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"prisma/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
-    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\" prisma/seed.ts",
+    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\"",
     "typecheck": "tsc --noEmit",
     "test": "jest --runInBand --selectProjects unit",
     "test:e2e": "jest --runInBand --selectProjects e2e",
@@ -17,7 +17,7 @@
     "prisma:migrate:dev": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
-    "seed": "ts-node --transpile-only prisma/seed.ts",
+    "seed": "ts-node --transpile-only src/scripts/seed.ts",
     "admin:create": "ts-node --transpile-only src/scripts/create-admin.ts",
     "restaurants:delete": "ts-node --transpile-only src/scripts/delete-restaurant.ts",
     "storage:orphans": "ts-node --transpile-only src/scripts/storage-orphans.ts"

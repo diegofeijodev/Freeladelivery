@@ -211,7 +211,7 @@ describe('conferência pela equipe', () => {
 
   it('lista: filtros, busca por nome sem acento, CPF com pontos e telefone, e páginas', async () => {
     const joao = await submitted(server);
-    const ana = await signUp(server, { name: 'Ana Conceição Souza', whatsapp: '11 95555-1234', city_id: 3550308 });
+    const ana = await signUp(server, { name: 'Ana Conceição Souza', whatsapp: '11 95555-1234', cep: '01001-000' });
     await signUp(server, { name: 'Bruno Lima' });
     const names = async (query: string) => (await list(query)).body.items.map((i: { name: string }) => i.name);
     expect(await names('?q=conceicao')).toEqual(['Ana Conceição Souza']);

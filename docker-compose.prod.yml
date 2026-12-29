@@ -1,0 +1,76 @@
+# Produção: API, Postgres e HTTPS em uma máquina só. O site fica na Vercel.
+# Sobe por infra/deploy.sh. Os valores vêm do .env ao lado deste arquivo, no servidor (modelo em infra/prod.env.example).
+# Só o Caddy abre porta para fora. Os tetos de memória cabem em uma máquina de 1 GB com 1 GB de troca; parada, a pilha usa uns 155 MB.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      POSTGRES_USER: delivery
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: delivery
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U delivery -d delivery']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: &logs
+      driver: json-file
+      options: { max-size: 10m, max-file: '5' }
+
+  api:
+    image: freela-delivery-api:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    mem_limit: 448m
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=320
+      DATABASE_URL: postgresql://delivery:${POSTGRES_PASSWORD}@postgres:5432/delivery
+      WEB_URL: ${WEB_URL:?defina WEB_URL no .env}
+      EXTRA_ORIGINS: ${EXTRA_ORIGINS:-}
+      # O Caddy fala com a API pela rede do Docker e escreve o IP real de quem chama.
+      TRUSTED_PROXIES: uniquelocal
+    volumes:
+      - documents:/data/documents
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:3017/health']
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 6
+    logging: *logs
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    mem_limit: 96m
+    depends_on:
+      - api
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?defina API_DOMAIN no .env}
+    ports:
+      - '${HTTP_PORT:-80}:80'
+      - '${HTTPS_PORT:-443}:443'
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *logs
+
+# Faixa fixa e privada: TRUSTED_PROXIES só confia em rede privada.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.63.0/24
+
+volumes:
+  pgdata:
+  documents:
+  caddy_data:
+  caddy_config:

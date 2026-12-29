@@ -6,12 +6,23 @@ export const CPFS = ['52998224725', '11144477735', '39053344705', '12345678909']
 
 let next = 0;
 
+/** CPF inventado, com os dois dígitos certos, diferente a cada número. */
+function cpfNumber(n: number): string {
+  const digits = [...String(100_000_000 + n)].map(Number);
+  for (const size of [9, 10]) {
+    const sum = digits.slice(0, size).reduce((total, digit, i) => total + digit * (size + 1 - i), 0);
+    digits.push(((sum * 10) % 11) % 10);
+  }
+  return digits.join('');
+}
+
 export const signupInput = (changes: Record<string, unknown> = {}) => {
   next += 1;
   return {
     name: 'João Pereira da Silva',
+    cpf: cpfNumber(next),
     whatsapp: `(11) 98${String(next).padStart(3, '0')}-4321`,
-    city_id: JUNDIAI,
+    cep: '13201-002',
     email: `pessoa${next}@teste.local`,
     password: PASSWORD,
     accepted_terms_version: '2026-12-29',

@@ -4,7 +4,20 @@
  *
  * Publica dois valores no banco local: muda a chegada e volta ao que era.
  */
-import { SITE, check, createAccount, enter, launch, look, makeCnpj, makePerson, makePhone, phone, pickCity } from './apoio.mjs';
+import {
+  SITE,
+  check,
+  createAccount,
+  enter,
+  fillAccount,
+  launch,
+  look,
+  makeCnpj,
+  makePerson,
+  makePhone,
+  phone,
+  pickCity,
+} from './apoio.mjs';
 
 const problems = [];
 const WRONG_LOGIN = /ou senha não conferem/;
@@ -64,6 +77,19 @@ async function createAndLeave(page) {
   await page.goto(`${SITE}/painel`, { waitUntil: 'networkidle' });
   await page.waitForURL('**/entrar?voltar=**');
   check(true, 'depois de sair, o painel pede para entrar');
+  await repeatedCpf(page);
+}
+
+async function repeatedCpf(page) {
+  const other = { ...makePerson(), cpf: person.cpf };
+  await fillAccount(page, other);
+  await page.getByText('Este CPF já está em outro cadastro.', { exact: false }).first().waitFor();
+  await look(page, 'conta-cpf-repetido', problems);
+  check(
+    (await page.getByLabel('E-mail').inputValue()) === other.email,
+    'CPF repetido é explicado no campo e nada do que foi digitado se perde',
+  );
+  await page.goto(`${SITE}/entrar`, { waitUntil: 'networkidle' });
 }
 
 async function newPassword(page, staff) {
@@ -104,8 +130,8 @@ async function newPassword(page, staff) {
   await page.getByRole('button', { name: 'Salvar senha e entrar' }).click();
   await page.getByRole('heading', { name: 'Este link não vale mais' }).waitFor();
   check(true, 'o mesmo link não funciona duas vezes');
-  await enter(page, person.email.toUpperCase(), person.password, '/cadastro/funcao');
-  check(true, 'entra pelo e-mail, mesmo em maiúsculas, e volta para a etapa em que parou');
+  await enter(page, person.email.toUpperCase(), person.password, '/painel');
+  check(true, 'entra pelo e-mail, mesmo em maiúsculas, e cai no painel');
 }
 
 async function changeAccount(page) {

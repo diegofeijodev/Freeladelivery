@@ -72,12 +72,8 @@ function rowsFor(kind: DocumentKind, { account, personal, license }: Registratio
   if (kind === 'course_proof') return [name, ...(license ? [{ name: 'Curso', value: COURSE_LABEL[license.course_status] }] : [])];
   const person = [
     name,
-    ...(personal
-      ? [
-          { name: 'CPF', value: maskCpf(personal.cpf) },
-          { name: 'Nascimento', value: `${isoToDate(personal.birth_date)}, ${years(personal.birth_date)}` },
-        ]
-      : []),
+    ...(account.cpf ? [{ name: 'CPF', value: maskCpf(account.cpf) }] : []),
+    ...(personal ? [{ name: 'Nascimento', value: `${isoToDate(personal.birth_date)}, ${years(personal.birth_date)}` }] : []),
   ];
   if (kind === 'face_photo' || !license) return person;
   return [

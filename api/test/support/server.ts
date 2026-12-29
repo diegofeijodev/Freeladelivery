@@ -63,7 +63,8 @@ export class Server {
       find: async (value: string) => {
         if (value === '00000000') return null;
         if (value === '99999999') throw new CepUnavailable();
-        return { cep: value, street: 'Praça da Sé', district: 'Sé', cityId: value === '11111111' ? 1234567 : 3550308 };
+        const cities: Record<string, number> = { '11111111': 1234567, '13201002': 3525904 };
+        return { cep: value, street: 'Praça da Sé', district: 'Sé', cityId: cities[value] ?? 3550308 };
       },
     };
     const module = await Test.createTestingModule({ imports: [AppModule] })

@@ -29,7 +29,7 @@ export class PlacesController {
     return { cities: await this.places.searchCities(q, limit) };
   }
 
-  /** Só com login: o ViaCEP bloqueia quem usa em massa, e a cota é nossa. */
+  /** Só com login, para dificultar o gasto da nossa cota: o ViaCEP bloqueia quem usa em massa. */
   @PerMinute(30)
   @Get('cep/:cep')
   cep(@Param('cep') value: string) {

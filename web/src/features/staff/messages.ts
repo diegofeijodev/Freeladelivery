@@ -19,7 +19,9 @@ export function statusMessage(file: RegistrationFile): string {
     case 'draft':
       return text(
         hi,
-        `Você começou seu cadastro e parou em "${STEP_LABEL[next_step ?? 'review']}". O que você preencheu está salvo.`,
+        next_step === 'functions'
+          ? 'Você criou sua conta e falta completar o cadastro. Só vê vaga quem tem o cadastro aprovado.'
+          : `Você começou seu cadastro e parou em "${STEP_LABEL[next_step ?? 'review']}". O que você preencheu está salvo.`,
         `Para continuar:\n${PANEL}`,
         'Se travou em alguma parte, responda aqui.',
       );

@@ -1,0 +1,9 @@
+{$API_DOMAIN} {
+	# Documento tem até 10 MB. A folga é do formulário em volta dele.
+	request_body {
+		max_size 11MB
+	}
+	header Strict-Transport-Security "max-age=31536000"
+	# O Caddy troca o X-Forwarded-For que vier de fora pelo IP de quem chamou.
+	reverse_proxy api:3017
+}

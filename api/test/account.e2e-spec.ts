@@ -2,7 +2,7 @@ import { readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PASSWORD, Reply, Server, sessionOf } from './support/server';
 import { TEST_STORAGE } from './support/env';
-import { CPFS, PERSONAL, approved, signUp, signupInput, submitted } from './support/people';
+import { CPFS, JUNDIAI, PERSONAL, approved, signUp, signupInput, submitted } from './support/people';
 
 describe('conta e senha', () => {
   let server: Server;
@@ -65,6 +65,14 @@ describe('conta e senha', () => {
     expect(await server.db.user.count()).toBe(1);
   });
 
+  it('pedido repetido entra na conta mesmo com a busca de CEP fora do ar', async () => {
+    const input = signupInput({ cep: '99999-999' });
+    expect((await server.call('POST', '/v1/auth/signup', { body: { ...input, city_id: JUNDIAI } })).status).toBe(201);
+    expect((await server.call('POST', '/v1/auth/signup', { body: input })).status).toBe(200);
+    const wrong = await server.call('POST', '/v1/auth/signup', { body: { ...input, password: 'outra-senha-1' } });
+    expect([wrong.status, wrong.body.error.code]).toEqual([409, 'ACCOUNT_EXISTS']);
+  });
+
   it('recusa cada campo inválido no campo certo, e versão velha dos termos com 409', async () => {
     const bad = await server.call('POST', '/v1/auth/signup', {
       body: { ...signupInput(), name: 'João', whatsapp: '1133334444', email: 'x', password: '123', extra: 1 },
@@ -73,9 +81,52 @@ describe('conta e senha', () => {
     expect(Object.keys(bad.body.error.fields)).toEqual(expect.arrayContaining(['name', 'whatsapp', 'email', 'password']));
     const old = await server.call('POST', '/v1/auth/signup', { body: signupInput({ accepted_terms_version: '2020-01-01' }) });
     expect([old.status, old.body.error.code]).toEqual([409, 'LEGAL_VERSION_OUTDATED']);
-    const city = await server.call('POST', '/v1/auth/signup', { body: signupInput({ city_id: 1 }) });
-    expect([city.status, Object.keys(city.body.error.fields)]).toEqual([422, ['city_id']]);
+    for (const [changes, field] of [
+      [{ city_id: 1 }, 'city_id'],
+      [{ cpf: '111.111.111-11' }, 'cpf'],
+      [{ cep: '1320' }, 'cep'],
+    ] as const) {
+      const one = await server.call('POST', '/v1/auth/signup', { body: signupInput(changes) });
+      expect([one.status, Object.keys(one.body.error.fields)]).toEqual([422, [field]]);
+    }
     expect(await server.db.user.count()).toBe(0);
+  });
+
+  it('a cidade vem do CEP; se a busca não responde ou não conhece a cidade, a pessoa escolhe e a conta sai', async () => {
+    const signup = (changes: Record<string, unknown>) => server.call('POST', '/v1/auth/signup', { body: signupInput(changes) });
+    const wrong = await signup({ cep: '00000-000' });
+    expect([wrong.status, wrong.body.error.fields]).toEqual([422, { cep: 'Não achamos este CEP. Confira os números.' }]);
+    for (const cep of ['99999-999', '11111-111']) {
+      const asks = await signup({ cep });
+      expect([asks.status, Object.keys(asks.body.error.fields)]).toEqual([422, ['city_id']]);
+      expect((await signup({ cep, city_id: JUNDIAI })).status).toBe(201);
+    }
+    const found = await signUp(server, { cep: '01001000' });
+    const { body } = await server.call('GET', '/v1/registration', { cookie: found.cookie });
+    expect(body.account).toMatchObject({ cep: '01001000', city: { name: 'São Paulo' } });
+  });
+
+  it('com a conta rápida a pessoa já entra: CPF e CEP guardados, "Seus dados" ainda por fazer', async () => {
+    const { cookie } = await signUp(server, { cpf: '390.533.447-05' });
+    const { status, body } = await server.call('GET', '/v1/registration', { cookie });
+    expect([status, body.status, body.next_step, body.personal]).toEqual([200, 'draft', 'functions', null]);
+    expect(body.account).toMatchObject({ cpf: '39053344705', cep: '13201002', city: { id: JUNDIAI } });
+    expect(body.steps.find((s: { code: string }) => s.code === 'personal').done).toBe(false);
+    const sent = await server.call('POST', '/v1/registration/submit', { cookie });
+    expect([sent.status, sent.body.error.code]).toEqual([409, 'REGISTRATION_INCOMPLETE']);
+  });
+
+  it('dez contas ao mesmo tempo com o mesmo CPF criam uma só, e o erro não conta de quem é', async () => {
+    const replies = await Promise.all(
+      Array.from({ length: 10 }, () => server.call('POST', '/v1/auth/signup', { body: signupInput({ cpf: CPFS[2] }) })),
+    );
+    expect(replies.filter((r) => r.status === 201)).toHaveLength(1);
+    const refused = replies.filter((r) => r.status === 409);
+    expect(refused).toHaveLength(9);
+    for (const { body } of refused) {
+      expect([body.error.code, Object.keys(body.error.fields)]).toEqual(['CPF_TAKEN', ['cpf']]);
+    }
+    expect([await server.db.user.count(), await server.db.professional.count()]).toEqual([1, 1]);
   });
 
   it('entra com WhatsApp em qualquer formato ou com e-mail, e sai de verdade', async () => {

@@ -9,7 +9,7 @@ import { dropDraft } from '@/ui/drafts';
 import { ErrorNotice } from '@/ui/feedback';
 import { FlashLine } from '@/ui/flash';
 import { ErrorSummary } from '@/ui/form';
-import { STEP_LABEL, isCourier, type Registration, type StepCode } from './codes';
+import { STEP_LABEL, isCourier, type Registration } from './codes';
 import { change, useKeepRegistration } from './data';
 import { useReopenWarning } from './reopen';
 import { nextStep, previousPath, stepCount, stepPath, type FormStep, type Origin } from './steps';
@@ -20,8 +20,8 @@ export interface StepProps {
 }
 
 interface FrameProps {
-  /** "Etapa 4 de 8: CNH e moto". Fora do cadastro não há contagem. */
-  step?: { code: StepCode; courier: boolean };
+  /** "Etapa 3 de 7: CNH e moto". Fora do cadastro não há contagem. */
+  step?: { code: FormStep; courier: boolean };
   title: string;
   intro?: ReactNode;
   back: { href: string; label: string };

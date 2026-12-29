@@ -1,11 +1,9 @@
-import { PrismaClient } from '@prisma/client';
-import { searchable } from '../src/domain/text';
+import { searchable } from '../domain/text';
+import { run } from './context';
 import municipios from './data/municipios.json';
 
-const prisma = new PrismaClient();
-
 /** Pode rodar quantas vezes quiser: cidade nova entra, nome corrigido atualiza, e valor já publicado não é tocado. */
-async function main(): Promise<void> {
+run(async (prisma) => {
   const cities = (municipios as [number, string, string][]).map(([id, name, state]) => ({
     id,
     name,
@@ -37,11 +35,4 @@ async function main(): Promise<void> {
     },
   });
   console.log(`Cidades: ${await prisma.city.count()}. Versões de valores: ${await prisma.pricingVersion.count()}.`);
-}
-
-main()
-  .catch((error) => {
-    console.error(error);
-    process.exitCode = 1;
-  })
-  .finally(() => prisma.$disconnect());
+});

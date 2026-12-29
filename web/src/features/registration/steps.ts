@@ -24,11 +24,11 @@ export function stepsFor(courier: boolean): StepCode[] {
   return courier ? all : all.filter((step) => step !== 'license');
 }
 
-/** "Etapa 4 de 8". Nas duas primeiras não há total: ele depende da função. */
-export function stepCount(step: StepCode, courier: boolean): string {
-  const steps = stepsFor(courier);
+/** "Etapa 3 de 7". A conta não entra na conta das etapas. Na primeira não há total: ele depende da função. */
+export function stepCount(step: FormStep, courier: boolean): string {
+  const steps = stepsFor(courier).filter((code) => code !== 'account');
   const position = steps.indexOf(step) + 1;
-  return position <= 2 ? `Etapa ${position}` : `Etapa ${position} de ${steps.length}`;
+  return position === 1 ? `Etapa ${position}` : `Etapa ${position} de ${steps.length}`;
 }
 
 export function nextStep(step: FormStep, courier: boolean): FormStep {
@@ -38,7 +38,7 @@ export function nextStep(step: FormStep, courier: boolean): FormStep {
 export function previousPath(step: FormStep, courier: boolean): string {
   const steps = stepsFor(courier);
   const previous = steps[steps.indexOf(step) - 1];
-  return previous === undefined || previous === 'account' ? '/painel/conta' : stepPath(previous as FormStep);
+  return previous === undefined || previous === 'account' ? '/painel' : stepPath(previous as FormStep);
 }
 
 interface WhoEntered {
@@ -46,13 +46,11 @@ interface WhoEntered {
   registration: { status: string; next_step: StepCode | null } | null;
 }
 
-/** Onde a pessoa cai ao entrar: a etapa que falta, o painel ou a equipe. */
-export function homePath(user: WhoEntered): string {
-  if (user.is_staff || !user.registration) return '/equipe';
-  const { status, next_step } = user.registration;
-  if (status !== 'draft') return '/painel';
-  return next_step && next_step !== 'account' ? stepPath(next_step) : stepPath('review');
-}
+/** Onde a pessoa cai ao entrar. Cadastro incompleto também abre o painel: a conta já dá acesso. */
+export const homePath = ({ is_staff }: Pick<WhoEntered, 'is_staff'>): string => (is_staff ? '/equipe' : '/painel');
+
+/** "Continuar cadastro": a primeira etapa em aberto, que a API diz qual é. */
+export const resumePath = (next: StepCode | null): string => stepPath(next && next !== 'account' ? next : 'review');
 
 /**
  * O caminho de volta depois de entrar. Só aceita endereço deste site, para o link não levar a outro, e da área de quem entrou.

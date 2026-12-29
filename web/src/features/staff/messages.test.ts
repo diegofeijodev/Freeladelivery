@@ -21,6 +21,7 @@ const file = (patch: Partial<RegistrationFile>) => ({ ...base, ...patch }) as Re
 describe('mensagem da equipe pelo WhatsApp', () => {
   it('diz onde a pessoa parou', () => {
     expect(statusMessage(base)).toContain('parou em "Documentos"');
+    expect(statusMessage(file({ next_step: 'functions' }))).toContain('Você criou sua conta e falta completar o cadastro.');
   });
 
   it('lista o documento e o motivo do pedido de correção', () => {

@@ -40,6 +40,9 @@ describe('busca de CEP', () => {
     const { lookup } = lookupWith(json({ logradouro: '', bairro: '', ibge: '3525904' }));
     expect(await lookup.find('13200000')).toMatchObject({ street: null, district: null });
   });
+  it('a reserva não achar não prova que o CEP não existe', async () => {
+    await expect(lookupWith(new Error('fora'), json({}, 404)).lookup.find('01001000')).rejects.toBeInstanceOf(CepUnavailable);
+  });
   it('avisa quando os dois caem', async () => {
     await expect(lookupWith(new Error('a'), new Error('b')).lookup.find('01001000')).rejects.toBeInstanceOf(CepUnavailable);
   });

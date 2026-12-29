@@ -9,7 +9,8 @@ import { ApiError, api } from '@/lib/api';
 import { fullYears } from '@/lib/checks';
 import { today } from '@/lib/dates';
 import { dateToIso, digits, isoToDate, maskCep, maskCpf, maskDate } from '@/lib/masks';
-import { cityRule, cpfRule, dateRule, filled } from '@/lib/rules';
+import { CEP_SHORT, cityRule, cpfRule, dateRule, filled } from '@/lib/rules';
+import { draftOf, dropDraft } from '@/ui/drafts';
 import { Field, Note, Optional, TextInput, fieldId } from '@/ui/field';
 import { useApiForm } from '@/ui/form';
 import { CircleNotchIcon } from '@/ui/icons';
@@ -17,7 +18,6 @@ import { StepForm, draftKey, useSaveStep, type StepProps } from '../step-frame';
 import { isCourier } from '../codes';
 
 const BIRTH_INVALID = 'Digite dia, mês e ano do nascimento, como 05/03/1995.';
-const CEP_SHORT = 'Digite o CEP com 8 números.';
 const CEP_NOT_FOUND = 'Não achamos este CEP. Confira os números.';
 
 /** `empty` esconde o endereço; `down` deixa escrever tudo à mão, até a cidade. */
@@ -61,17 +61,18 @@ const schema = z
 
 export function PersonalStep(props: StepProps) {
   const { registration } = props;
-  const saved = registration.personal;
+  const { account, personal: saved } = registration;
   const { save, dialog } = useSaveStep('personal', props);
+  const draft = draftKey('personal', registration);
   const form = useApiForm({
-    draft: draftKey('personal', registration),
+    draft,
     schema,
     rename: { 'address.city_id': 'address.city' },
     defaultValues: {
-      cpf: maskCpf(saved?.cpf ?? ''),
+      cpf: maskCpf(account.cpf ?? ''),
       birth_date: isoToDate(saved?.birth_date),
       address: {
-        cep: maskCep(saved?.address.cep ?? ''),
+        cep: maskCep(account.cep ?? ''),
         lookup: saved ? 'found' : 'empty',
         city: saved?.address.city ?? null,
         street: saved?.address.street ?? '',
@@ -91,7 +92,7 @@ export function PersonalStep(props: StepProps) {
       );
     },
   });
-  const { register, control, setValue, getValues, clearErrors, errorOf } = form;
+  const { register, control, setValue, getValues, resetField, clearErrors, errorOf } = form;
   const { lookup, city, cep } = useWatch({ control, name: 'address' });
   const birth = dateToIso(useWatch({ control, name: 'birth_date' }));
   const young = isCourier(registration) && birth !== null && fullYears(birth, today()) >= 18 && fullYears(birth, today()) < 21;
@@ -100,7 +101,7 @@ export function PersonalStep(props: StepProps) {
   const request = useRef<AbortController>(null);
   useEffect(() => () => request.current?.abort(), []);
 
-  const find = async (typed: string) => {
+  const find = async (typed: string, fromTyping = false) => {
     const code = digits(typed);
     if (code === searched.current) return;
     request.current?.abort();
@@ -121,8 +122,8 @@ export function PersonalStep(props: StepProps) {
       setValue('address.district', found.district ?? '');
       setValue('address.city', found.city);
       set(!found.city ? 'down' : found.street ? 'found' : 'partial');
-      // Vai para o que falta digitar, mas só se a pessoa ainda está no CEP.
-      if (document.activeElement?.id === fieldId('address.cep')) {
+      // Vai para o que falta digitar, mas só se a pessoa acabou de escrever o CEP e ainda está nele.
+      if (fromTyping && document.activeElement?.id === fieldId('address.cep')) {
         const next = found.street ? 'address.number' : 'address.street';
         setTimeout(() => document.getElementById(fieldId(next))?.focus());
       }
@@ -132,12 +133,23 @@ export function PersonalStep(props: StepProps) {
     }
   };
 
-  // Rascunho que voltou: a busca que estava no meio foi cancelada quando a tela fechou.
   useEffect(() => {
     const typed = getValues('address');
+    // Rascunho que voltou: a busca que estava no meio foi cancelada quando a tela fechou.
     const interrupted = typed.lookup === 'searching';
-    searched.current = interrupted ? '' : digits(typed.cep);
+    // O CEP veio da criação da conta, e o endereço ainda não.
+    const fromAccount = typed.lookup === 'empty' && digits(typed.cep).length === 8;
+    searched.current = interrupted || fromAccount ? '' : digits(typed.cep);
     if (interrupted) void find(typed.cep);
+    if (fromAccount) {
+      void find(typed.cep).then(() => {
+        // A pessoa não digitou nada: o endereço achado não conta como mudança, e sair daqui não pergunta.
+        if (getValues('address.cep') !== typed.cep) return;
+        resetField('address', { defaultValue: getValues('address') });
+        // Nem vira rascunho, a não ser que ela já tenha escrito outro campo. Na próxima visita, a busca roda de novo.
+        if (Object.keys(draftOf(draft) ?? {}).every((name) => name === 'address')) dropDraft(draft);
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- só na abertura
   }, []);
 
@@ -167,7 +179,7 @@ export function PersonalStep(props: StepProps) {
           inputMode="numeric"
           autoComplete="postal-code"
           mask={maskCep}
-          {...register('address.cep', { onChange: (event) => void find(event.target.value) })}
+          {...register('address.cep', { onChange: (event) => void find(event.target.value, true) })}
           suffix={
             lookup === 'searching' && (
               <span role="status" className="flex shrink-0 items-center gap-2 pr-4 text-small text-ink-2">

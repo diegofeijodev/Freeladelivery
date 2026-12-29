@@ -26,6 +26,21 @@ export function useKeepRegistration() {
   };
 }
 
+const SETTLE_MS = 1000;
+
+/**
+ * Quem cancela no fim do envio pode chegar tarde: a API já recebeu tudo e gravou. Relê depois que ela terminou, para a tela
+ * mostrar o documento que vale.
+ */
+export function useRecheckRegistration() {
+  const client = useQueryClient();
+  return () =>
+    window.setTimeout(() => {
+      void client.invalidateQueries({ queryKey: KEY });
+      void client.invalidateQueries({ queryKey: ['me'] });
+    }, SETTLE_MS);
+}
+
 export const change = (method: 'PUT' | 'PATCH' | 'POST', path: string, body?: unknown) =>
   api(`/v1/registration/${path}`, registrationSchema, { method, body });
 
