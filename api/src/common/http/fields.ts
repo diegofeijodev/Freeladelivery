@@ -58,7 +58,8 @@ export const cityId = integer(1_000_000, 9_999_999, 'Escolha a cidade na lista.'
 
 export const email = formatted('Digite seu e-mail.', EMAIL_INVALID, (value) => {
   const clean = value.trim().toLowerCase();
-  return EMAIL.test(clean) && clean.length <= 160 ? clean : null;
+  // O tamanho vem antes: em um texto de 64 KB, a expressão prende o servidor por segundos.
+  return clean.length <= 160 && EMAIL.test(clean) ? clean : null;
 });
 
 export const mobile = formatted(

@@ -7,7 +7,7 @@ import { FILE_TYPES, FileType, sniffFileType } from '../../domain/file-type';
 import { DOCUMENT_RULES, DocumentKind } from '../../domain/registration/codes';
 import { documentApplies } from '../../domain/registration/progress';
 import { uuidv7 } from '../../domain/uuid';
-import { DOCUMENT_STORAGE, DocumentStorage, StoredFileMissing } from '../../ports/document-storage';
+import { DOCUMENT_STORAGE, DocumentStorage, StorageFull, StoredFileMissing } from '../../ports/document-storage';
 import { RegistrationWire } from './registration.presenter';
 import { RegistrationService, notCourier, registrationRejected } from './registration.service';
 
@@ -48,7 +48,11 @@ export class DocumentsService {
 
     const id = uuidv7();
     const storageKey = `${userId}/${id}.${FILE_TYPES[mimeType]}`;
-    await this.storage.put(storageKey, content);
+    await this.storage.put(storageKey, content).catch((error: unknown) => {
+      if (!(error instanceof StorageFull)) throw error;
+      this.logger.error('Disco quase cheio: envio de documento recusado.');
+      throw new AppError(503, 'STORAGE_FULL', 'Não conseguimos guardar o arquivo agora. Tente de novo mais tarde.');
+    });
     let replaced: Document[] = [];
     try {
       const wire = await this.registrations.write(userId, async (tx, current) => {

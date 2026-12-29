@@ -16,11 +16,12 @@ ssh "$HOST" "APP=$APP TAG=$tag bash -s" <<'REMOTE'
 set -euo pipefail
 cd "$APP"
 [ -f .env ] || { echo "Falta $APP/.env (modelo em infra/prod.env.example)."; exit 1; }
+# A versão no ar fica no .env: assim `docker compose` na mão, no servidor, usa a imagem certa.
+old=$(sed -n 's/^IMAGE_TAG=//p' .env)
 up() { IMAGE_TAG=$1 docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 120 </dev/null; }
-old=$(cat .image-tag 2>/dev/null || true)
 [ -z "$old" ] || bash infra/backup.sh </dev/null
 if up "$TAG"; then
-  echo "$TAG" >.image-tag
+  { grep -v '^IMAGE_TAG=' .env; echo "IMAGE_TAG=$TAG"; } >.env.new && chmod 600 .env.new && mv .env.new .env
   echo "No ar: $TAG"
   # O Caddy só lê o Caddyfile novo quando recomeça. Confere antes: com erro no arquivo, ele não voltaria.
   docker compose -f docker-compose.prod.yml run --rm --no-deps -T caddy caddy validate --config /etc/caddy/Caddyfile </dev/null >/dev/null 2>&1 ||

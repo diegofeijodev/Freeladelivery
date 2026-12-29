@@ -4,7 +4,7 @@ import type {} from '@fastify/multipart';
 import { CurrentUser, ProfessionalOnly, SignedInUser } from '../../common/auth/auth.decorators';
 import { AppError } from '../../common/errors/app-error';
 import { sendFile } from '../../common/http/file-response';
-import { PerMinute } from '../../common/http/limits';
+import { AtOnce, PerMinute } from '../../common/http/limits';
 import { DocumentKindParam } from '../../common/http/params';
 import { ZodBody } from '../../common/http/zod';
 import type { DocumentKind } from '../../domain/registration/codes';
@@ -29,6 +29,8 @@ import { RegistrationService } from './registration.service';
 @ProfessionalOnly()
 @Controller('v1/registration')
 export class RegistrationController {
+  private readonly uploads = new AtOnce(12, 6);
+
   constructor(
     private readonly registrations: RegistrationService,
     private readonly documents: DocumentsService,
@@ -81,11 +83,13 @@ export class RegistrationController {
   @Put('documents/:kind')
   async putDocument(@CurrentUser() user: SignedInUser, @DocumentKindParam() kind: DocumentKind, @Req() request: FastifyRequest) {
     if (!request.isMultipart()) throw new AppError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Este arquivo não serve. Envie foto JPG ou PNG, ou PDF.');
-    const file = await request.file();
-    if (!file || file.fieldname !== 'file') {
-      throw new AppError(422, 'VALIDATION_ERROR', 'Confira os campos marcados.', { file: 'Escolha um arquivo.' });
-    }
-    return this.documents.put(user.id, kind, await file.toBuffer());
+    return this.uploads.run(user.id, async () => {
+      const file = await request.file();
+      if (!file || file.fieldname !== 'file') {
+        throw new AppError(422, 'VALIDATION_ERROR', 'Confira os campos marcados.', { file: 'Escolha um arquivo.' });
+      }
+      return this.documents.put(user.id, kind, await file.toBuffer());
+    });
   }
 
   @Get('documents/:kind')

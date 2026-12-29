@@ -70,6 +70,7 @@ O site vai para a Vercel. API, Postgres e HTTPS ficam em uma máquina, por `dock
 | `API=... SITE=... TEAM=... bash infra/deploy-web.sh` | Publica o site |
 | `bash infra/backup.sh` | Copia banco e documentos. O cron já roda todo dia |
 | `bash infra/restore-test.sh backups/...dump` | Prova que a cópia volta, em um Postgres à parte |
+| `CONFIRMO=sim bash infra/restore.sh backups/...dump` | Põe a cópia no lugar do banco que está no ar e traz os documentos do bucket. O que entrou depois dela sai |
 
 O SSH só aceita o IP dado em `SSH_FROM`. Se a internet de quem sobe trocar de IP, a conexão só fica esperando. No CloudShell:
 `aws ec2 authorize-security-group-ingress --group-name freela-delivery --protocol tcp --port 22 --cidr NOVO_IP/32` (e `revoke-security-group-ingress` com o antigo).

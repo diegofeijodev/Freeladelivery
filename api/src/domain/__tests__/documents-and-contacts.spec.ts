@@ -58,6 +58,9 @@ describe('chave Pix', () => {
     expect(normalizePixKey('cpf', '11987654321')).toBeNull();
     expect(normalizePixKey('phone', '52998224725')).toBeNull();
     expect(normalizePixKey('email', 'joao@')).toBeNull();
+    const started = performance.now();
+    expect(normalizePixKey('email', `a@${'.'.repeat(65_000)}@`)).toBeNull();
+    expect(performance.now() - started).toBeLessThan(100);
     expect(normalizePixKey('random', 'minha chave')).toBeNull();
   });
 });

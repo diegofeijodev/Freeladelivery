@@ -8,6 +8,8 @@ import { Env, allowedOrigins } from './common/config/env';
 import { uuidv7 } from './domain/uuid';
 
 const JSON_LIMIT = 64 * 1024;
+/** Tempo para um pedido chegar inteiro. O Fastify deixa sem prazo, e um envio parado seguraria a memória para sempre. */
+const REQUEST_TIMEOUT_MS = 5 * 60_000;
 export const FILE_LIMIT = 10 * 1024 * 1024;
 
 /** Sem o leitor de formulário comum do Nest: é o tipo de corpo que outro site manda sem pedir licença. JSON o Fastify já lê. */
@@ -16,6 +18,7 @@ export const APP_OPTIONS = { bodyParser: false } as const;
 export const createAdapter = (env: Env): FastifyAdapter =>
   new FastifyAdapter({
     bodyLimit: JSON_LIMIT,
+    requestTimeout: REQUEST_TIMEOUT_MS,
     // Lista de endereços, e não quantidade: o Fastify 5 ignora número, porque quem chega direto escolheria o próprio IP.
     trustProxy: env.TRUSTED_PROXIES ?? false,
     genReqId: () => uuidv7(),

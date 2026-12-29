@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { StoredFileMissing } from '../../ports/document-storage';
+import { StorageFull, StoredFileMissing } from '../../ports/document-storage';
 import { DiskDocumentStorage } from '../disk-document-storage';
 
 describe('armazenamento em disco', () => {
@@ -31,6 +31,11 @@ describe('armazenamento em disco', () => {
   it('só o dono do processo lê o arquivo', async () => {
     await storage.put('u1/a.jpg', Buffer.from('x'));
     expect((await stat(join(folder, 'u1/a.jpg'))).mode & 0o777).toBe(0o600);
+  });
+  it('com pouco espaço livre, recusa antes de gravar', async () => {
+    const full = new DiskDocumentStorage(folder, Number.MAX_SAFE_INTEGER);
+    await expect(full.put('u1/a.jpg', Buffer.from('x'))).rejects.toBeInstanceOf(StorageFull);
+    expect(await readdir(join(folder, 'u1'))).toEqual([]);
   });
   it.each(['../fora.jpg', '/etc/passwd', 'u1/../../fora.jpg'])('recusa chave que sai da pasta: %s', async (key) => {
     await expect(storage.put(key, Buffer.from('x'))).rejects.toThrow('fora da pasta');

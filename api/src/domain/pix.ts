@@ -19,7 +19,7 @@ export function normalizePixKey(type: PixKeyType, value: string): string | null 
     }
     case 'email': {
       const email = text.toLowerCase();
-      return EMAIL.test(email) && email.length <= 77 ? email : null;
+      return email.length <= 77 && EMAIL.test(email) ? email : null; // o tamanho vem antes, como em common/http/fields.ts
     }
     case 'random': {
       const key = text.toLowerCase();
