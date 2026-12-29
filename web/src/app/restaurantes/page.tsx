@@ -2,13 +2,15 @@ import type { Metadata } from 'next';
 import { pricingForPage } from '@/features/pricing/shift';
 import { ShiftTicketSection } from '@/features/pricing/shift-ticket';
 import { InterestForm } from '@/features/restaurants/interest-form';
+import { PREVIEW } from '@/lib/site';
 import { buttonClass } from '@/ui/button';
 import { SiteFooter, SiteHeader } from '@/ui/header';
 
 export const metadata: Metadata = {
   title: { absolute: 'Freela Delivery para restaurantes' },
   description: 'Motoboy por turno para o seu delivery. Deixe seu contato.',
-  openGraph: { title: 'Freela Delivery para restaurantes', locale: 'pt_BR', type: 'website' },
+  alternates: { canonical: '/restaurantes' },
+  openGraph: { ...PREVIEW, title: 'Freela Delivery para restaurantes', url: '/restaurantes' },
 };
 export const dynamic = 'force-dynamic';
 

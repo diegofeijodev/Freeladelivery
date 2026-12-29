@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Figtree, Gabarito } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { SITE_URL } from '@/lib/site';
+import { PREVIEW, SITE_URL } from '@/lib/site';
 import './globals.css';
 import { Providers } from './providers';
 
@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'Freela Delivery', template: '%s | Freela Delivery' },
   description: 'Cadastre-se para trabalhar em restaurante da sua cidade. Dá para fazer tudo pelo celular.',
+  openGraph: { ...PREVIEW, title: 'Freela Delivery' },
 };
 export const viewport: Viewport = { themeColor: '#EAAA26', width: 'device-width', initialScale: 1 };
 

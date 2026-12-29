@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { ApiError, api } from '@/lib/api';
+import { SUPPORT_EMAIL, support } from '@/lib/site';
 import { Button, ButtonLink, TextButton, TextLink } from '@/ui/button';
 import { ErrorNotice } from '@/ui/feedback';
 import { Field, TextInput } from '@/ui/field';
@@ -90,7 +91,11 @@ export function ForgotForm({ supportButton }: { supportButton: React.ReactNode }
   if (channel === 'support') {
     return (
       <div role="status" className="flex flex-col gap-6">
-        <p>Peça um link à equipe. Escreva do número que está no seu cadastro.</p>
+        <p>
+          {support('').byWhatsapp
+            ? 'Peça um link à equipe. Escreva do número que está no seu cadastro.'
+            : `Peça um link à equipe por ${SUPPORT_EMAIL}. Escreva do e-mail que está no seu cadastro e diga seu nome e o número do seu WhatsApp.`}
+        </p>
         {supportButton}
       </div>
     );

@@ -5,13 +5,15 @@ import { ShiftTicketSection } from '@/features/pricing/shift-ticket';
 import { COURIER_REQUIREMENTS } from '@/features/registration/requirements';
 import { brl } from '@/lib/money';
 import { ButtonLink } from '@/ui/button';
+import { PREVIEW } from '@/lib/site';
 import { SiteFooter, SiteHeader } from '@/ui/header';
 import { CaretDownIcon } from '@/ui/icons';
 
 export const metadata: Metadata = {
   title: { absolute: 'Freela Delivery: trabalhe de motoboy por turno' },
   description: 'Cadastre-se para trabalhar em restaurante da sua cidade. Dá para fazer tudo pelo celular.',
-  openGraph: { title: 'Freela Delivery: trabalhe de motoboy por turno', locale: 'pt_BR', type: 'website' },
+  alternates: { canonical: '/' },
+  openGraph: { ...PREVIEW, title: 'Freela Delivery: trabalhe de motoboy por turno', url: '/' },
 };
 export const dynamic = 'force-dynamic';
 

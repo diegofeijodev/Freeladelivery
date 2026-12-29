@@ -105,6 +105,7 @@ export function Pages({ page, total, size, onPage }: { page: number; total: numb
 /** Baixa só o que está filtrado, depois de avisar que a planilha tem dado pessoal. */
 export function ExportButton({ path, total, noun }: { path: string; total: number | undefined; noun: 'cadastro' | 'restaurante' }) {
   const [asking, setAsking] = useState(false);
+  const [nothing, setNothing] = useState(false);
   const count = total ?? 0;
   const label = `${count} ${count === 1 ? noun : `${noun}s`}`;
   const download = useMutation({
@@ -125,12 +126,14 @@ export function ExportButton({ path, total, noun }: { path: string; total: numbe
         icon={<DownloadSimpleIcon size={20} weight="bold" aria-hidden />}
         onClick={() => {
           download.reset();
-          if (count > 0) setAsking(true);
+          setNothing(count === 0);
+          setAsking(count > 0);
         }}
       >
         Baixar planilha
       </Button>
       <p role="status" className="text-small font-semibold empty:hidden">
+        {nothing && count === 0 && (total === undefined ? 'A lista ainda não abriu.' : `Não há ${noun} para baixar.`)}
         {download.isSuccess && (
           <span className="flex items-center gap-1.5 text-success">
             <CheckCircleIcon size={18} weight="fill" aria-hidden />

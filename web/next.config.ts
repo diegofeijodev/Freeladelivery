@@ -2,6 +2,15 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Endereços do protótipo que ocupava este domínio até 29/12/2026.
+  async redirects() {
+    return [
+      { source: '/login', destination: '/entrar', permanent: true },
+      { source: '/cadastro-freelancer', destination: '/cadastro', permanent: true },
+      { source: '/esqueci-minha-senha', destination: '/esqueci-a-senha', permanent: true },
+      { source: '/inicio', destination: '/', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
