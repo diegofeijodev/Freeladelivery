@@ -1,0 +1,208 @@
+/**
+ * Percorre o caminho que importa, num celular simulado: a pessoa cria a conta, preenche tudo, envia os documentos,
+ * e a equipe confere e aprova. Precisa da API (3017), do site (3027) e do banco local no ar.
+ *
+ *   STAFF_LOGIN=… STAFF_PASSWORD=… yarn e2e
+ *   SHOTS=/pasta yarn e2e      guarda uma foto de cada tela
+ */
+import { SITE, check, enter, launch, look, makePerson, makePhone, pdf, phone, photo, pickCity } from './apoio.mjs';
+
+const problems = [];
+const person = makePerson();
+
+const browser = await launch();
+try {
+  await signUpAndSend();
+  if (process.env.STAFF_LOGIN) await staffApproves();
+  else console.log('Sem STAFF_LOGIN: a parte da equipe não foi testada.');
+  if (problems.length > 0) throw new Error(`Problemas encontrados:\n- ${problems.join('\n- ')}`);
+  console.log('Tudo certo.');
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}
+
+async function signUpAndSend() {
+  console.log(`Motoboy (${person.name})`);
+  const page = await phone(browser, problems);
+  const next = async (path, button = 'Salvar e continuar') => {
+    await page.getByRole('button', { name: button }).click();
+    await page.waitForURL(`**${path}`);
+  };
+
+  await page.goto(SITE, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Começar cadastro' }).first().click();
+  check(await page.getByText('Digite seu WhatsApp com DDD.').isVisible(), 'campo vazio explica o que fazer');
+  await page.getByLabel('WhatsApp com DDD').fill(person.whatsapp);
+  await pickCity(page, 'Cidade onde você quer trabalhar', 'sao pau', 'São Paulo, SP');
+  await page.getByRole('button', { name: 'Começar cadastro' }).first().click();
+  await page.waitForURL('**/cadastro');
+  check(await page.getByText('São Paulo, SP').isVisible(), 'WhatsApp e cidade seguem para a etapa 1');
+
+  await page.getByRole('button', { name: 'Criar conta e continuar' }).click();
+  await look(page, 'conta-com-erros', problems);
+  check(await page.getByText(/^Falta acertar \d campos$/).isVisible(), 'etapa 1 vazia mostra o que falta');
+  await page.getByLabel('Nome completo').fill(person.name);
+  await page.getByLabel('E-mail').fill(person.email);
+  await page.getByLabel('Senha', { exact: true }).fill(person.password);
+  await page.getByRole('checkbox', { name: /Li e aceito/ }).check();
+  await page.getByRole('checkbox', { name: /avisos de vaga/ }).check();
+  await look(page, 'conta', problems);
+  await next('/cadastro/funcao', 'Criar conta e continuar');
+
+  await look(page, 'funcao', problems);
+  check(await page.getByRole('checkbox', { name: /Motoboy/ }).isChecked(), 'motoboy já vem marcado para quem começou pela página inicial');
+  await next('/cadastro/dados');
+
+  await page.getByLabel('CPF').fill(person.cpf);
+  await page.getByLabel('Data de nascimento').fill('05031995');
+  await page.getByLabel('CEP de casa').fill('01310100');
+  await page.getByLabel('Rua').waitFor();
+  if (!(await page.getByLabel('Rua').inputValue())) await page.getByLabel('Rua').fill('Avenida Paulista');
+  if (!(await page.getByLabel('Bairro').inputValue())) await page.getByLabel('Bairro').fill('Bela Vista');
+  await page.getByLabel('Número').fill('100');
+  await look(page, 'dados', problems);
+  await next('/cadastro/cnh-e-moto');
+
+  await page.getByRole('button', { name: 'Salvar e continuar' }).click();
+  await look(page, 'cnh-e-moto-com-erros', problems);
+  const pick = (group, option) => page.getByRole('group', { name: group }).getByText(option, { exact: true }).click();
+  await page.getByLabel('Número da CNH').fill('12345678901');
+  await pick('Categoria', 'AB');
+  await page.getByLabel('Validade da CNH').fill('10112029');
+  await page.getByLabel('Data em que você tirou a categoria A').fill('14062019');
+  await pick('Sua CNH tem a EAR?', 'Sim');
+  await pick('Curso de motofrete', 'Fiz e passei na prova');
+  await pick('A moto é', 'Minha');
+  await page.getByLabel('Marca e modelo').fill('Honda CG 160');
+  await page.getByLabel('Ano da moto').fill('2021');
+  await page.getByLabel('Placa', { exact: true }).fill('abc1d23');
+  await pick('A placa é', 'De aluguel');
+  await look(page, 'cnh-e-moto', problems);
+  await next('/cadastro/disponibilidade');
+
+  await page.getByRole('checkbox', { name: 'todos os dias, jantar' }).check();
+  await page.getByRole('checkbox', { name: 'sábado, almoço' }).check();
+  await page.getByText(/Até 7/).click();
+  await look(page, 'horarios', problems);
+  await next('/cadastro/recebimento');
+
+  check((await page.getByLabel('CPF da chave').inputValue()).replace(/\D/g, '') === person.cpf, 'chave Pix já vem com o CPF');
+  await page.getByLabel('Nome', { exact: true }).fill('Maria Teste');
+  await page.getByLabel('Telefone com DDD').fill(person.whatsapp);
+  await page.getByRole('button', { name: 'Salvar e continuar' }).click();
+  check(
+    await page.getByText('Este é o seu número. Coloque o telefone de outra pessoa.').first().isVisible(),
+    'emergência não aceita o próprio número',
+  );
+  await page.getByLabel('Telefone com DDD').fill(makePhone());
+  await look(page, 'pix', problems);
+  await next('/cadastro/documentos');
+
+  const sendPhoto = async (kind, text) => {
+    await page.locator(`input[data-kind="${kind}"]`).setInputFiles(await photo(page, text));
+    await page.getByRole('button', { name: 'Usar esta foto' }).click();
+    await page.getByRole('button', { name: 'Usar esta foto' }).waitFor({ state: 'detached' });
+  };
+  await look(page, 'documentos', problems);
+  await sendPhoto('face_photo', 'rosto');
+  await page.locator('input[data-kind="cnh_digital"]').setInputFiles(await photo(page, 'errado'));
+  check(await page.getByText('Aqui precisa ser o PDF.', { exact: false }).isVisible(), 'foto no lugar do PDF é explicada');
+  await page.locator('input[data-kind="cnh_digital"]').setInputFiles(pdf('cnh.pdf'));
+  await page.locator('#cnh').getByText('Enviado').waitFor();
+  await sendPhoto('crlv', 'crlv');
+  await sendPhoto('course_proof', 'curso');
+  await page.locator('#course_proof').getByText('Enviado').waitFor();
+  await look(page, 'documentos-enviados', problems);
+  await next('/cadastro/revisao');
+
+  check((await page.getByText('Falta preencher').count()) === 0, 'revisão sem pendência');
+  await look(page, 'revisao', problems);
+  await next('/painel', 'Enviar cadastro');
+  await page.getByRole('heading', { name: 'Recebemos seu cadastro' }).waitFor();
+  await look(page, 'painel', problems);
+  check(
+    await page.getByText('Você não precisa fazer nada agora.', { exact: false }).isVisible(),
+    'painel diz que a pessoa já fez a parte dela',
+  );
+  await page.context().close();
+}
+
+async function staffApproves() {
+  console.log('Equipe');
+  const page = await phone(browser, problems, { width: 1440, height: 900 });
+  await enter(page, process.env.STAFF_LOGIN, process.env.STAFF_PASSWORD, '/equipe');
+  await page.getByRole('heading', { name: 'Cadastros' }).waitFor();
+  await page.getByLabel('Buscar nome, CPF ou WhatsApp').fill(person.cpf);
+  await page.getByText('Mostrando 1 com estes filtros', { exact: false }).waitFor();
+  await look(page, 'equipe-lista', problems);
+  await page.getByRole('link', { name: person.name, exact: true }).click();
+  await page.waitForURL('**/equipe/cadastros/*');
+  const file = page.url();
+
+  await page.getByRole('img', { name: /Foto do rosto de/ }).waitFor();
+  await look(page, 'equipe-ficha', problems);
+  await page.getByRole('button', { name: 'Aprovar cadastro' }).click();
+  check(
+    await page.getByText('Ainda não dá para aprovar. Falta: conferir foto do rosto', { exact: false }).isVisible(),
+    'aprovar sem conferir é barrado e diz o que falta',
+  );
+
+  await page.getByRole('button', { name: 'Está certo' }).click();
+  await page.getByRole('tab', { name: /^CNH/, selected: true }).waitFor();
+  check(true, '"Está certo" passa sozinho para o próximo documento');
+  await page.getByRole('button', { name: 'Está certo' }).click();
+  await page.getByRole('tab', { name: /^CRLV/, selected: true }).waitFor();
+  await page.getByRole('button', { name: 'Pedir outro' }).click();
+  await page.getByText('Cortado', { exact: true }).click();
+  await page.getByRole('button', { name: 'Pedir outro' }).click();
+  await page.getByText('Pedimos outro', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Pedir correção' }).click();
+  await look(page, 'equipe-pedir-correcao', problems);
+  await page.getByRole('dialog').getByRole('button', { name: 'Pedir correção' }).click();
+  await page.getByText(/Cadastro devolvido para correção por/).waitFor();
+  const message = decodeURIComponent((await page.getByRole('link', { name: 'Abrir WhatsApp com a mensagem' }).getAttribute('href')) ?? '');
+  check(
+    message.includes(`wa.me/55${person.whatsapp}`) && message.includes('uma parte ficou de fora'),
+    'WhatsApp abre no número certo e com o motivo',
+  );
+  await look(page, 'equipe-devolvido', problems);
+
+  console.log('Motoboy corrige');
+  const mobile = await phone(browser, problems);
+  await enter(mobile, person.whatsapp, person.password, '/painel');
+  await mobile.getByRole('heading', { name: 'Falta acertar 1 item' }).waitFor();
+  await look(mobile, 'painel-corrigir', problems);
+  await mobile.getByRole('link', { name: 'Corrigir agora' }).click();
+  await mobile.waitForURL('**/painel/documentos#crlv');
+  await look(mobile, 'painel-documentos', problems);
+  await mobile.locator('input[data-kind="crlv"]').setInputFiles(await photo(mobile, 'crlv-novo'));
+  await mobile.getByRole('button', { name: 'Usar esta foto' }).click();
+  await mobile.locator('#crlv').getByText('Enviado hoje').waitFor();
+  await mobile.getByRole('link', { name: 'Seu cadastro' }).click();
+  await mobile.getByRole('button', { name: 'Enviar de novo' }).click();
+  await mobile.getByRole('heading', { name: 'Recebemos seu cadastro' }).waitFor();
+  check(true, 'corrigido e enviado de novo');
+
+  console.log('Equipe aprova');
+  await page.goto(file, { waitUntil: 'networkidle' });
+  await page.getByRole('tab', { name: /^CRLV/, selected: true }).waitFor();
+  await page.getByRole('button', { name: 'Está certo' }).click();
+  await page.getByRole('tab', { name: /^Curso/, selected: true }).waitFor();
+  await page.getByRole('button', { name: 'Está certo' }).click();
+  for (const name of ['A CNH está no prazo', 'Vi a EAR na CNH', 'Vi o curso em Cursos Especializados'])
+    await page.getByRole('checkbox', { name }).check();
+  check(await page.getByText('Nada falta para aprovar.').isVisible(), 'com tudo conferido, nada falta');
+  await page.getByRole('button', { name: 'Aprovar cadastro' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Aprovar cadastro' }).click();
+  await page.getByText(/Cadastro aprovado por/).waitFor();
+  await look(page, 'equipe-aprovado', problems);
+
+  await mobile.goto(`${SITE}/painel`, { waitUntil: 'networkidle' });
+  check(await mobile.getByRole('heading', { name: 'Cadastro aprovado' }).isVisible(), 'motoboy vê a aprovação no painel');
+  await look(mobile, 'painel-aprovado', problems);
+  await page.context().close();
+  await mobile.context().close();
+}

@@ -1,0 +1,280 @@
+@import 'tailwindcss';
+
+/* Valores e contrastes explicados em docs/design/sistema-visual.md. */
+:root {
+  color-scheme: light;
+
+  --brand: oklch(0.7788 0.1523 79.48);
+  --ink: oklch(0.1776 0 0);
+  --ink-raised: oklch(0.239 0 0);
+  --ink-top: oklch(0.301 0 0);
+  --paper: oklch(1 0 0);
+  --ink-2: oklch(0 0 0 / 0.68);
+  --on-ink-2: oklch(1 0 0 / 0.72);
+  --fill: oklch(0 0 0 / 0.05);
+  --fill-2: oklch(0 0 0 / 0.08);
+  --line: oklch(0 0 0 / 0.1);
+  --line-field: oklch(0 0 0 / 0.5);
+
+  --neutral: oklch(0.471 0.01 92);
+  --neutral-bg: oklch(0.955 0.004 91);
+  --info: oklch(0.471 0.099 250);
+  --info-bg: oklch(0.956 0.021 248);
+  --warning: oklch(0.469 0.11 55);
+  --warning-bg: oklch(0.954 0.034 74);
+  --success: oklch(0.47 0.1 150);
+  --success-bg: oklch(0.954 0.035 151);
+  --danger: oklch(0.471 0.15 27);
+  --danger-bg: oklch(0.954 0.02 25);
+
+  --plate-blue: oklch(0.439 0.14 260);
+  --plate-red: oklch(0.514 0.19 27);
+
+  --error-text: var(--danger);
+  --focus: var(--ink);
+
+  --time-press: 120ms;
+  --time-swap: 200ms;
+  --time-print: 240ms;
+}
+
+/* Dentro da área amarela, a mensagem de erro é preta: vermelho sobre amarelo não tem contraste para texto. */
+[data-surface='brand'] {
+  --error-text: var(--ink);
+  --line-field: var(--ink);
+}
+
+[data-surface='ink'] {
+  --focus: var(--brand);
+  --ink-2: var(--on-ink-2);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-brand: var(--brand);
+  --color-ink: var(--ink);
+  --color-ink-raised: var(--ink-raised);
+  --color-ink-top: var(--ink-top);
+  --color-ink-2: var(--ink-2);
+  --color-paper: var(--paper);
+  --color-fill: var(--fill);
+  --color-fill-2: var(--fill-2);
+  --color-line: var(--line);
+  --color-line-field: var(--line-field);
+  --color-neutral: var(--neutral);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-error-text: var(--error-text);
+  --color-plate-blue: var(--plate-blue);
+  --color-plate-red: var(--plate-red);
+
+  --font-display: var(--font-gabarito);
+  --font-sans: var(--font-figtree);
+
+  --text-*: initial;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+
+  --radius-*: initial;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-card: 20px;
+  --radius-full: 999px;
+
+  --shadow-*: initial;
+  --shadow-float: 0 1px 2px oklch(0 0 0 / 0.06), 0 8px 24px oklch(0 0 0 / 0.12);
+  --shadow-dialog: 0 2px 4px oklch(0 0 0 / 0.08), 0 24px 64px oklch(0 0 0 / 0.24);
+
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-figtree), system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Título que recebe foco ao trocar de etapa é só para o leitor de tela: não é controle. */
+  [tabindex='-1']:focus-visible {
+    outline: none;
+  }
+
+  button,
+  [role='button'],
+  label[for] {
+    cursor: pointer;
+  }
+}
+
+@utility type-display {
+  font-family: var(--font-gabarito), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  @variant lg {
+    font-size: 3.5rem;
+    line-height: 3.75rem;
+  }
+}
+
+@utility type-title {
+  font-family: var(--font-gabarito), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  @variant lg {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+  }
+}
+
+@utility type-heading {
+  font-family: var(--font-gabarito), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  text-wrap: balance;
+  @variant lg {
+    font-size: 1.625rem;
+    line-height: 2rem;
+  }
+}
+
+@utility type-subheading {
+  font-family: var(--font-gabarito), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+}
+
+@utility type-lead {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  @variant lg {
+    font-size: 1.25rem;
+    line-height: 1.875rem;
+  }
+}
+
+@utility type-number {
+  font-family: var(--font-gabarito), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 2.5rem;
+  line-height: 2.75rem;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  @variant lg {
+    font-size: 2.75rem;
+    line-height: 3rem;
+  }
+}
+
+/* Largura do conteúdo com a margem lateral de cada tamanho de tela. */
+@utility wrap {
+  width: 100%;
+  max-width: calc(1120px + 5rem);
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @variant sm {
+    padding-inline: 2rem;
+  }
+  @variant lg {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Alvo de toque de 44 px em link e botão de texto, sem mudar o desenho. */
+@utility tap {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: -0.5rem;
+    top: 50%;
+    height: max(100%, 2.75rem);
+    transform: translateY(-50%);
+  }
+}
+
+/* Papel da comanda: ponta serrilhada embaixo, dentes de 12 por 6. */
+@utility ticket-paper {
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+}
+
+/* Lista que rola de lado: a ponta some só do lado em que há mais itens. */
+@utility fade-edges {
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade-start, 0%), #000 calc(100% - var(--fade-end, 0%)), transparent);
+}
+
+@keyframes print {
+  from {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* O X azul do Chrome no campo de busca. */
+input[type='search']::-webkit-search-cancel-button {
+  filter: grayscale(1) brightness(0);
+}
+
+/* Carregando só aparece depois de 300 ms, para não piscar em conexão boa. */
+@utility late {
+  animation: appear 1ms 300ms both;
+}
+
+@utility animate-print {
+  animation: print var(--time-print) steps(3);
+}
+
+@utility animate-settle {
+  animation: settle var(--time-swap) var(--ease-ui);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-print,
+  .animate-settle,
+  .animate-spin {
+    animation: none;
+  }
+}
