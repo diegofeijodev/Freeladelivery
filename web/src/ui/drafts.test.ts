@@ -3,11 +3,11 @@ import { draftOf, dropAllDrafts, dropDraft, keepDraft } from './drafts';
 
 describe('rascunho do que não foi salvo', () => {
   beforeEach(dropAllDrafts);
-  const saved = { cpf: '', address: { cep: '', street: '' }, slots: ['fri_dinner'] };
+  const saved = { cpf: '', motorcycle: { plate: '', model: '' }, slots: ['fri_dinner'] };
 
   it('guarda só o que mudou, e o que não mudou volta como estiver salvo', () => {
-    keepDraft('ana:personal', saved, { ...saved, address: { cep: '13201-002', street: '' } });
-    expect(draftOf('ana:personal')).toEqual({ address: { cep: '13201-002', street: '' } });
+    keepDraft('ana:personal', saved, { ...saved, motorcycle: { plate: 'ABC1D23', model: '' } });
+    expect(draftOf('ana:personal')).toEqual({ motorcycle: { plate: 'ABC1D23', model: '' } });
   });
   it('voltar ao valor salvo apaga o rascunho', () => {
     keepDraft('ana:personal', saved, { ...saved, cpf: '529' });

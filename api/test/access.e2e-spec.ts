@@ -13,10 +13,10 @@ const PUBLIC_ROUTES = [
   'POST /v1/auth/signup',
   'POST /v1/restaurant-interests',
 ];
-const ANY_LOGIN = ['GET /v1/auth/me', 'GET /v1/cep/:cep'];
+const ANY_LOGIN = ['GET /v1/auth/me'];
 
 const sample = (url: string) =>
-  url.replace(':id', '01a2bcbe-8038-7f6a-9f13-d6aba554e345').replace(':kind', 'crlv').replace(':cep', '01001000');
+  url.replace(':id', '01a2bcbe-8038-7f6a-9f13-d6aba554e345').replace(':kind', 'crlv');
 
 describe('quem pode o quê', () => {
   let server: Server;

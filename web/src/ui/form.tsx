@@ -10,7 +10,7 @@ import { draftOf, keepDraft } from './drafts';
 import { fieldId } from './field';
 import { WarningCircleIcon } from './icons';
 
-/** `{ address: { cep: { message } } }` vira `{ 'address.cep': 'Digite o CEP...' }`. */
+/** `{ motorcycle: { plate: { message } } }` vira `{ 'motorcycle.plate': 'Digite a placa...' }`. */
 function flatten(errors: object, prefix = ''): Record<string, string> {
   return Object.fromEntries(
     Object.entries(errors).flatMap(([key, value]) => {

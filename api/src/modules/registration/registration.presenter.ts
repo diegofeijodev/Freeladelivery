@@ -7,7 +7,6 @@ import { cityWire } from '../places/places.service';
 export const REGISTRATION_INCLUDE = {
   user: { select: { name: true, email: true, whatsapp: true } },
   city: true,
-  addressCity: true,
   courier: true,
   documents: true,
 } satisfies Prisma.ProfessionalInclude;
@@ -81,7 +80,6 @@ export function registrationWire(row: RegistrationRow, today: Day, reader: Reade
       whatsapp: row.user.whatsapp,
       email: row.user.email,
       cpf: row.cpf,
-      cep: row.cep,
       city: cityWire(row.city),
       whatsapp_opt_in: row.whatsappOptIn,
     },
@@ -105,10 +103,9 @@ export function registrationWire(row: RegistrationRow, today: Day, reader: Reade
 }
 export type RegistrationWire = ReturnType<typeof registrationWire>;
 
-/** Nulo até a etapa "Seus dados" ser salva. O CPF e o CEP da criação da conta ficam em `account`. */
-function personalWire({ cpf, birthDate, cep, street, number, complement, district, addressCity }: RegistrationRow) {
-  if (birthDate === null || addressCity === null) return null;
-  return { cpf, birth_date: dayFromDb(birthDate), address: { cep, street, number, complement, district, city: cityWire(addressCity) } };
+/** Nulo até a etapa "Seus dados" ser salva. O CPF da criação da conta fica em `account`. */
+function personalWire({ cpf, birthDate }: RegistrationRow) {
+  return birthDate === null ? null : { cpf, birth_date: dayFromDb(birthDate) };
 }
 
 function licenseWire({ courier }: RegistrationRow) {

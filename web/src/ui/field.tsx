@@ -76,7 +76,7 @@ export function FieldError({ id, children }: { id?: string; children: ReactNode 
 }
 
 /** Aviso conforme a resposta. Não é erro e não trava nada. */
-export function Note({ children }: { children: ReactNode }) {
+function Note({ children }: { children: ReactNode }) {
   return (
     <p className="flex items-start gap-1.5 text-small text-ink-2" role="status">
       <InfoIcon size={18} className="mt-px shrink-0" aria-hidden />

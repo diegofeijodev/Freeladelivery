@@ -5,7 +5,7 @@
  *   STAFF_LOGIN=… STAFF_PASSWORD=… yarn e2e
  *   SHOTS=/pasta yarn e2e      guarda uma foto de cada tela
  */
-import { CEP, SITE, check, enter, launch, look, makePerson, makePhone, pdf, phone, photo } from './apoio.mjs';
+import { SITE, check, enter, launch, look, makePerson, makePhone, pdf, phone, photo, pickCity } from './apoio.mjs';
 
 const problems = [];
 const person = makePerson();
@@ -24,6 +24,20 @@ try {
   await browser.close();
 }
 
+/** Os dois textos que a pessoa aceita abrem dali mesmo, sem perder o que ela digitou. */
+async function legalLinks(page) {
+  for (const [link, title] of [
+    ['termos de uso', 'Termos de uso'],
+    ['política de privacidade', 'Política de privacidade'],
+  ]) {
+    const [tab] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('main').getByRole('link', { name: link }).click()]);
+    await tab.getByRole('heading', { level: 1, name: title }).waitFor();
+    await look(tab, link.replaceAll(' ', '-'), problems);
+    await tab.close();
+  }
+  check(true, 'termos e política abrem ao lado do aceite');
+}
+
 async function signUpAndSend() {
   console.log(`Motoboy (${person.name})`);
   const page = await phone(browser, problems);
@@ -33,6 +47,7 @@ async function signUpAndSend() {
   };
 
   await page.goto(SITE, { waitUntil: 'networkidle' });
+  check((await page.getByText(/CNH|EAR|CEP/).count()) === 0, 'a página inicial não fala de carteira nem de CEP');
   await page.getByRole('button', { name: 'Abrir menu' }).click();
   await look(page, 'menu', problems);
   await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Perguntas' }).click();
@@ -42,10 +57,12 @@ async function signUpAndSend() {
   await page.getByRole('button', { name: 'Começar cadastro' }).first().click();
   check(await page.getByText('Digite seu WhatsApp com DDD.').isVisible(), 'campo vazio explica o que fazer');
   await page.getByLabel('WhatsApp com DDD').fill(person.whatsapp);
-  await page.getByLabel('CEP de casa').fill(CEP);
+  check(await page.getByText('Escolha a cidade na lista.').isVisible(), 'a cidade também é pedida');
+  await pickCity(page, 'Cidade onde você quer trabalhar', 'sao paulo', 'São Paulo, SP');
   await page.getByRole('button', { name: 'Começar cadastro' }).first().click();
   await page.waitForURL('**/cadastro');
-  check(await page.getByText('01310-100').isVisible(), 'WhatsApp e CEP seguem para "Crie sua conta"');
+  check(await page.getByText('São Paulo, SP').isVisible(), 'WhatsApp e cidade seguem para "Crie sua conta"');
+  await legalLinks(page);
 
   await page.getByRole('button', { name: 'Criar conta' }).click();
   await look(page, 'conta-com-erros', problems);
@@ -59,7 +76,7 @@ async function signUpAndSend() {
   await look(page, 'conta', problems);
   await next('/painel', 'Criar conta');
   await page.getByRole('heading', { name: 'Sua conta está pronta' }).waitFor();
-  check(await page.getByText('Ainda não abrimos vagas em São Paulo, SP.').isVisible(), 'a cidade veio do CEP');
+  check(await page.getByText('Ainda não abrimos vagas em São Paulo, SP.').isVisible(), 'o painel mostra a cidade escolhida');
   const missing = page.getByRole('region', { name: 'Falta para ver vaga' });
   check(
     (await missing.getByRole('listitem').count()) === 6 && (await missing.getByRole('link').count()) === 1,
@@ -73,26 +90,18 @@ async function signUpAndSend() {
   check(await page.getByRole('checkbox', { name: /Motoboy/ }).isChecked(), 'motoboy já vem marcado para quem começou pela página inicial');
   await next('/cadastro/dados');
 
-  await page.getByLabel('Rua').waitFor();
-  check(
-    (await page.getByLabel('CPF').inputValue()).replace(/\D/g, '') === person.cpf &&
-      (await page.getByLabel('CEP de casa').inputValue()) !== '',
-    'CPF e endereço já vêm da criação da conta',
-  );
-  for (let visit = 0; visit < 2; visit += 1) {
-    await page.getByRole('link', { name: 'Voltar', exact: true }).click();
-    await page.waitForURL('**/cadastro/funcao');
-    await next('/cadastro/dados');
-    await page.getByLabel('Rua').waitFor();
-  }
-  check(true, 'sair de "Seus dados" sem digitar nada não pergunta, nem na segunda vez');
+  check((await page.getByLabel('CPF').inputValue()).replace(/\D/g, '') === person.cpf, 'o CPF já vem da criação da conta');
+  check((await page.getByLabel(/CEP|Rua|Bairro/).count()) === 0, '"Seus dados" não pede endereço');
+  await page.getByRole('link', { name: 'Voltar', exact: true }).click();
+  await page.waitForURL('**/cadastro/funcao');
+  await next('/cadastro/dados');
+  check(true, 'sair de "Seus dados" sem digitar nada não pergunta');
   await page.getByLabel('Data de nascimento').fill('05031995');
-  if (!(await page.getByLabel('Rua').inputValue())) await page.getByLabel('Rua').fill('Avenida Paulista');
-  if (!(await page.getByLabel('Bairro').inputValue())) await page.getByLabel('Bairro').fill('Bela Vista');
-  await page.getByLabel('Número').fill('100');
   await look(page, 'dados', problems);
   await next('/cadastro/cnh-e-moto');
 
+  await page.getByRole('region', { name: 'O que a lei pede do motoboy' }).locator('visible=true').waitFor();
+  check(true, 'o que a lei pede da carteira aparece no cadastro completo do motoboy');
   await page.getByRole('button', { name: 'Salvar e continuar' }).click();
   await look(page, 'cnh-e-moto-com-erros', problems);
   const pick = (group, option) => page.getByRole('group', { name: group }).getByText(option, { exact: true }).click();

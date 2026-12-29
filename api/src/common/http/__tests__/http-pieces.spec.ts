@@ -32,7 +32,7 @@ describe('validação', () => {
     z
       .object({
         nome: z.string({ required_error: 'Escreva seu nome.' }),
-        end: z.object({ cep: z.string().length(8, 'CEP tem 8 números.') }),
+        moto: z.object({ placa: z.string().length(7, 'Placa tem 7 letras e números.') }),
       })
       .strict(),
   );
@@ -46,11 +46,11 @@ describe('validação', () => {
   };
 
   it('aponta cada campo, inclusive aninhado e desconhecido', () => {
-    expect(fieldsOf({ end: { cep: '1' }, papel: 'admin' })).toEqual({
+    expect(fieldsOf({ moto: { placa: '1' }, papel: 'admin' })).toEqual({
       status: 422,
       code: 'VALIDATION_ERROR',
       message: 'Confira os campos marcados.',
-      fields: { nome: 'Escreva seu nome.', 'end.cep': 'CEP tem 8 números.', papel: expect.any(String) },
+      fields: { nome: 'Escreva seu nome.', 'moto.placa': 'Placa tem 7 letras e números.', papel: expect.any(String) },
     });
   });
   it('corpo vazio não derruba', () => expect(fieldsOf(undefined).status).toBe(422));

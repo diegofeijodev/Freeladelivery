@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import {
   body,
-  cep,
   cityId,
   cpf,
   day,
@@ -14,7 +13,6 @@ import {
   listOf,
   mobile,
   oneOf,
-  optionalLine,
   text,
 } from '../../common/http/fields';
 import { onlyDigits } from '../../domain/cpf';
@@ -60,14 +58,6 @@ export const personalBody = body({
     const age = fullYears(birth, todaySp());
     if (age > 100 || age < 0) issue(context, [], BIRTH_INVALID);
     else if (age < 18) issue(context, [], 'O cadastro é para quem tem 18 anos ou mais.');
-  }),
-  address: body({
-    cep,
-    street: line(2, 160, 'Digite a rua.'),
-    number: line(1, 10, 'Digite o número. Se não tiver, escreva S/N.'),
-    complement: optionalLine(80),
-    district: line(2, 80, 'Digite o bairro.'),
-    city_id: cityId,
   }),
 });
 export type PersonalBody = z.infer<typeof personalBody>;

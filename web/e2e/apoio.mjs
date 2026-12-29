@@ -145,14 +145,11 @@ export async function enter(page, login, password, path) {
   await page.waitForURL(`**${path}`);
 }
 
-/** Avenida Paulista, São Paulo. Existe de verdade: a API procura no serviço de CEP. */
-export const CEP = '01310100';
-
 /** Preenche "Crie sua conta" e toca no botão. */
 export async function fillAccount(page, person) {
   await page.goto(`${SITE}/cadastro`, { waitUntil: 'networkidle' });
   await page.getByLabel('WhatsApp com DDD').fill(person.whatsapp);
-  await page.getByLabel('CEP de casa').fill(CEP);
+  await pickCity(page, 'Cidade onde você quer trabalhar', 'sao paulo', 'São Paulo, SP');
   await page.getByLabel('Nome completo').fill(person.name);
   await page.getByLabel('CPF').fill(person.cpf);
   await page.getByLabel('E-mail').fill(person.email);

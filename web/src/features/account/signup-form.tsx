@@ -5,13 +5,13 @@ import { useEffect, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { z } from 'zod';
 import { useFlash } from '@/app/providers';
+import { cityLabel, type City } from '@/features/places/city';
 import { CityInput } from '@/features/places/city-input';
-import type { City } from '@/features/places/city';
 import { homePath } from '@/features/registration/steps';
 import { StepFrame } from '@/features/registration/step-frame';
 import { api } from '@/lib/api';
-import { maskCep, maskCpf, maskPhone } from '@/lib/masks';
-import { cepRule, cpfRule, emailRule, mobileRule, nameRule, newPasswordRule } from '@/lib/rules';
+import { maskCpf, maskPhone } from '@/lib/masks';
+import { cityRule, cpfRule, emailRule, mobileRule, nameRule, newPasswordRule } from '@/lib/rules';
 import { LEGAL_VERSION } from '@/lib/site';
 import { Button, TextButton, TextLink } from '@/ui/button';
 import { CheckLine } from '@/ui/choice';
@@ -26,9 +26,7 @@ import { saveSignupDraft, signupDraft, signupSource } from './signup-draft';
 
 const schema = z.object({
   whatsapp: mobileRule,
-  cep: cepRule,
-  /** Só aparece quando a API não descobre a cidade pelo CEP. */
-  city: z.custom<City | null>(),
+  city: cityRule,
   name: nameRule,
   cpf: cpfRule,
   email: emailRule,
@@ -54,8 +52,7 @@ export function SignupForm() {
     rename: { city_id: 'city', accepted_terms_version: 'terms', accepted_privacy_version: 'terms' },
     defaultValues: {
       whatsapp: draft?.whatsapp ?? '',
-      cep: draft?.cep ?? '',
-      city: null,
+      city: (draft?.city ?? null) as City | null,
       name: '',
       cpf: '',
       email: '',
@@ -63,14 +60,13 @@ export function SignupForm() {
       terms: false,
       whatsapp_opt_in: false,
     },
-    submit: async ({ name, cpf, whatsapp, email, password, cep, city, whatsapp_opt_in }) => {
+    submit: async ({ name, cpf, whatsapp, email, password, city, whatsapp_opt_in }) => {
       const { user } = await api('/v1/auth/signup', signedInSchema, {
         method: 'POST',
         body: {
           name,
           cpf,
           whatsapp,
-          cep,
           email,
           password,
           whatsapp_opt_in,
@@ -85,11 +81,8 @@ export function SignupForm() {
     },
   });
   const { register, control, errorOf } = form;
-  // O número ou o CEP do resumo deu erro: abre os dois campos, e eles ficam. Fechar ao corrigir mostraria o dado antigo.
-  if (!editing && (errorOf('whatsapp') ?? errorOf('cep'))) setEditing(true);
-  // Uma vez aberto, o campo de cidade fica: sumir com ele ao escolher deixaria a pessoa sem ver o que marcou.
-  const [asksCity, setAsksCity] = useState(false);
-  if (errorOf('city') && !asksCity) setAsksCity(true);
+  // O número ou a cidade do resumo deu erro: abre os dois campos, e eles ficam. Fechar ao corrigir mostraria o dado antigo.
+  if (!editing && (errorOf('whatsapp') ?? errorOf('city'))) setEditing(true);
   const goLogin = (value: string) => () => rememberIdentifier(value);
   const taken = (message: string | undefined) => message?.includes('já tem cadastro');
 
@@ -107,8 +100,8 @@ export function SignupForm() {
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                 <dt className="text-ink-2">WhatsApp</dt>
                 <dd className="font-semibold">{maskPhone(draft.whatsapp)}</dd>
-                <dt className="text-ink-2">CEP</dt>
-                <dd className="font-semibold">{maskCep(draft.cep)}</dd>
+                <dt className="text-ink-2">Cidade</dt>
+                <dd className="min-w-0 font-semibold">{cityLabel(draft.city)}</dd>
               </dl>
               <TextButton onClick={() => setEditing(true)}>Mudar</TextButton>
             </div>
@@ -124,24 +117,19 @@ export function SignupForm() {
                 Entrar
               </TextLink>
             )}
-            <Field name="cep" label="CEP de casa" hint="É por ele que sabemos a sua cidade." error={errorOf('cep')}>
-              <TextInput inputMode="numeric" autoComplete="postal-code" mask={maskCep} {...register('cep')} />
+            <Field
+              name="city"
+              label="Cidade onde você quer trabalhar"
+              hint="Escreva as primeiras letras e escolha na lista."
+              error={errorOf('city')}
+            >
+              <Controller
+                control={control}
+                name="city"
+                render={({ field }) => <CityInput value={field.value} onChange={field.onChange} onBlur={field.onBlur} />}
+              />
             </Field>
           </>
-        )}
-        {asksCity && (
-          <Field
-            name="city"
-            label="Cidade onde você quer trabalhar"
-            hint="Escreva as primeiras letras e escolha na lista."
-            error={errorOf('city')}
-          >
-            <Controller
-              control={control}
-              name="city"
-              render={({ field }) => <CityInput value={field.value} onChange={field.onChange} onBlur={field.onBlur} />}
-            />
-          </Field>
         )}
         <Field name="name" label="Nome completo" hint="Como está no seu documento." error={errorOf('name')}>
           <TextInput autoComplete="name" autoCapitalize="words" maxLength={120} {...register('name')} />

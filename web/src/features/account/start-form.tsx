@@ -2,9 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import type { City } from '@/features/places/city';
+import { CityInput } from '@/features/places/city-input';
 import { isMobile } from '@/lib/checks';
-import { digits, maskCep, maskPhone } from '@/lib/masks';
-import { CEP_SHORT } from '@/lib/rules';
+import { maskPhone } from '@/lib/masks';
+import { CITY_EMPTY } from '@/lib/rules';
 import { Button, TextLink } from '@/ui/button';
 import { Field, TextInput, fieldId } from '@/ui/field';
 import { saveSignupDraft, signupDraft } from './signup-draft';
@@ -15,8 +17,8 @@ export const START_FIELD = fieldId('whatsapp');
 export function StartForm() {
   const router = useRouter();
   const [whatsapp, setWhatsapp] = useState(() => signupDraft()?.whatsapp ?? '');
-  const [cep, setCep] = useState(() => signupDraft()?.cep ?? '');
-  const [shown, setShown] = useState({ whatsapp: false, cep: false });
+  const [city, setCity] = useState<City | null>(() => signupDraft()?.city ?? null);
+  const [shown, setShown] = useState({ whatsapp: false, city: false });
 
   const errors = {
     whatsapp: !whatsapp
@@ -24,15 +26,14 @@ export function StartForm() {
       : isMobile(whatsapp)
         ? undefined
         : 'Confira o WhatsApp. Ele tem DDD e 9 números, como (11) 98765-4321.',
-    cep: digits(cep).length === 8 ? undefined : CEP_SHORT,
+    city: city ? undefined : CITY_EMPTY,
   };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setShown({ whatsapp: true, cep: true });
-    const first = errors.whatsapp ? 'whatsapp' : errors.cep ? 'cep' : null;
-    if (first) return document.getElementById(fieldId(first))?.focus();
-    saveSignupDraft({ whatsapp, cep });
+    setShown({ whatsapp: true, city: true });
+    if (errors.whatsapp || !city) return document.getElementById(fieldId(errors.whatsapp ? 'whatsapp' : 'city'))?.focus();
+    saveSignupDraft({ whatsapp, city });
     router.push('/cadastro');
   };
 
@@ -50,15 +51,13 @@ export function StartForm() {
           onBlur={() => whatsapp && setShown((s) => ({ ...s, whatsapp: true }))}
         />
       </Field>
-      <Field name="cep" label="CEP de casa" hint="É por ele que sabemos a sua cidade." error={shown.cep ? errors.cep : undefined}>
-        <TextInput
-          inputMode="numeric"
-          autoComplete="postal-code"
-          mask={maskCep}
-          value={cep}
-          onChange={(event) => setCep(event.target.value)}
-          onBlur={() => cep && setShown((s) => ({ ...s, cep: true }))}
-        />
+      <Field
+        name="city"
+        label="Cidade onde você quer trabalhar"
+        hint="Escreva as primeiras letras e escolha na lista."
+        error={shown.city ? errors.city : undefined}
+      >
+        <CityInput value={city} onChange={setCity} />
       </Field>
       <Button type="submit" className="mt-1 w-full">
         Começar cadastro

@@ -12,6 +12,7 @@ import { Field, TextInput } from '@/ui/field';
 import { useApiForm } from '@/ui/form';
 import { CNH_WITHOUT_A, CNH_WITH_A, COURSE_LABEL, EAR_LABEL, OWNERSHIP_LABEL, PLATE_USE_LABEL, hasCategoryA } from '../codes';
 import { PlateDrawing } from '../plate';
+import { CourierRequirements } from '../requirements';
 import { StepForm, draftKey, useSaveStep, type StepProps } from '../step-frame';
 
 const NO_A = 'without_a';
@@ -75,7 +76,7 @@ const Branch = ({ children }: { children: ReactNode }) => (
 );
 
 export function LicenseStep(props: StepProps) {
-  const { registration } = props;
+  const { registration, origin } = props;
   const saved = registration.license;
   const moto = saved?.motorcycle;
   const { save, dialog } = useSaveStep('license', props);
@@ -143,8 +144,11 @@ export function LicenseStep(props: StepProps) {
   );
   const plate = <PlateDrawing plate={motorcycle?.plate ?? ''} commercial={motorcycle?.plate_use === 'commercial'} />;
 
+  const requirements = origin === 'cadastro' && <CourierRequirements />;
+
   return (
-    <StepForm step="license" title="Sua CNH e sua moto" form={form} dialog={dialog} {...props}>
+    <StepForm step="license" title="Sua CNH e sua moto" form={form} dialog={dialog} aside={requirements} {...props}>
+      {requirements && <div className="lg:hidden">{requirements}</div>}
       <h2 className="type-heading">CNH</h2>
       <Field name="cnh_number" label="Número da CNH" hint="É o número de registro. Tem 11 números." error={errorOf('cnh_number')}>
         <TextInput

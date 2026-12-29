@@ -357,9 +357,9 @@ function describePending(pending: Pending, registration: Registration): { title:
 }
 
 function PendingList({ registration }: { registration: Registration }) {
-  const { pending, personal } = registration;
+  const { pending, account } = registration;
   if (pending.length === 0) return null;
-  const inSp = personal?.address.city.state === 'SP';
+  const inSp = account.city.state === 'SP';
   return (
     <section aria-labelledby="falta" className="mt-12">
       <h2 id="falta" className="type-heading">

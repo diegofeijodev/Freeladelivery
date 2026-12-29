@@ -16,7 +16,6 @@ function fill(numbers: string, mold: string): string {
 }
 
 export const maskCpf = (value: string): string => fill(digits(value), '###.###.###-##');
-export const maskCep = (value: string): string => fill(digits(value), '#####-###');
 export const maskDate = (value: string): string => fill(digits(value), '##/##/####');
 
 /** Aceita número colado com +55 ou zero na frente. O DDD 55 (Santa Maria, RS) não é confundido com o país. */

@@ -1,6 +1,5 @@
-import { cityLabel } from '@/features/places/city';
 import { fullYears } from '@/lib/checks';
-import { isoToDate, maskCep, maskCpf, maskPhone, maskPlate } from '@/lib/masks';
+import { isoToDate, maskCpf, maskPhone, maskPlate } from '@/lib/masks';
 import {
   COURSE_LABEL,
   EAR_LABEL,
@@ -31,20 +30,10 @@ export const functionNames = (functions: Registration['functions']): string => f
 
 type Line = [label: string, value: string];
 
-export const personalLines = ({ personal, account }: Registration): Line[] => {
-  if (!personal) {
-    return [
-      ...(account.cpf ? [['CPF', maskCpf(account.cpf)] satisfies Line] : []),
-      ...(account.cep ? [['CEP', maskCep(account.cep)] satisfies Line] : []),
-    ];
-  }
-  const { street, number, complement, district, city, cep } = personal.address;
-  return [
-    ['CPF', maskCpf(personal.cpf)],
-    ['Nascimento', isoToDate(personal.birth_date)],
-    ['Endereço', [`${street}, ${number}`, complement, district, cityLabel(city), `CEP ${maskCep(cep)}`].filter(Boolean).join(', ')],
-  ];
-};
+export const personalLines = ({ personal, account }: Registration): Line[] => [
+  ...(account.cpf ? [['CPF', maskCpf(account.cpf)] satisfies Line] : []),
+  ...(personal ? [['Nascimento', isoToDate(personal.birth_date)] satisfies Line] : []),
+];
 
 export const cnhLines = ({ license }: Registration): Line[] =>
   license

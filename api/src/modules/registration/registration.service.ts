@@ -24,7 +24,6 @@ import {
 export interface NewRegistration {
   cityId: number;
   cpf: string;
-  cep: string;
   whatsappOptIn: boolean;
   source: string | null;
 }
@@ -55,7 +54,7 @@ export class RegistrationService {
     private readonly places: PlacesService,
   ) {}
 
-  /** A conta já nasce com o CPF e o CEP. O resto vem nas etapas. */
+  /** A conta já nasce com o CPF e a cidade. O resto vem nas etapas. */
   async createFor(db: Prisma.TransactionClient, userId: string, data: NewRegistration): Promise<void> {
     try {
       await db.professional.create({ data: { userId, ...data } });
@@ -156,16 +155,14 @@ export class RegistrationService {
     });
   }
 
-  async setPersonal(userId: string, { cpf, birth_date, address }: PersonalBody): Promise<RegistrationWire> {
-    await this.places.requireCity(address.city_id, 'address.city_id');
-    const { city_id: addressCityId, ...rest } = address;
+  async setPersonal(userId: string, { cpf, birth_date }: PersonalBody): Promise<RegistrationWire> {
     try {
       return await this.write(userId, async (_, row) => {
         if (row.functions.includes('courier') && tooYoungForCategoryA(birth_date, dayFromDb(row.courier?.categoryASince ?? null))) {
           throw invalid({ birth_date: BIRTH_AFTER_CATEGORY_A });
         }
         return {
-          data: { cpf, birthDate: dayToDb(birth_date), ...rest, addressCityId },
+          data: { cpf, birthDate: dayToDb(birth_date) },
           reviewed: cpf === row.cpf && birth_date === dayFromDb(row.birthDate) ? [] : ['personal'],
         };
       });

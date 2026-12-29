@@ -6,29 +6,64 @@ export const metadata: Metadata = {
   description: 'Quais dados o Freela Delivery guarda, para que servem, quem vê e como apagar.',
 };
 
-/** Cada frase descreve o que o sistema faz hoje. Mudou o sistema, muda aqui e nas versões de `lib/site.ts` e da API. */
+/**
+ * Segue a Política de Privacidade do Freela (versão 06/2026). Cada frase descreve o que o sistema faz hoje. Mudou o sistema,
+ * muda aqui e nas versões de `lib/site.ts` e da API.
+ */
 const SECTIONS: LegalSection[] = [
   {
-    id: 'dados-do-cadastro',
-    title: 'O que guardamos de quem se cadastra',
+    id: 'para-quem',
+    title: 'Para quem vale',
     body: (
       <>
+        <p>Vale para quem cria conta, para quem deixa o contato de um restaurante e para quem só visita o site.</p>
+        <p>
+          O Freela Delivery é para maiores de 18 anos. Se você souber de um cadastro de menor de idade, escreva para <MailLink /> e nós
+          apagamos.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'dados-da-conta',
+    title: 'O que guardamos quando você cria a conta',
+    body: (
+      <Items>
+        {[
+          'Nome, CPF, WhatsApp, e-mail e a cidade onde você quer trabalhar.',
+          'Senha, embaralhada. Ninguém da equipe consegue ler.',
+          'Aceites: qual texto você aceitou, a data, a hora e o endereço de internet (IP).',
+          'Por qual divulgação você chegou, quando o link do anúncio diz.',
+        ]}
+      </Items>
+    ),
+  },
+  {
+    id: 'dados-do-cadastro',
+    title: 'O que guardamos no cadastro completo',
+    body: (
+      <>
+        <p>Só de quem decide completar o cadastro:</p>
         <Items>
           {[
-            'Conta: nome, CPF, WhatsApp, e-mail, CEP, cidade em que quer trabalhar e senha. A senha fica embaralhada, e ninguém da equipe consegue ler.',
-            'Funções que você marcou e por qual divulgação chegou, quando o endereço do anúncio diz.',
-            'Dados pessoais: data de nascimento e endereço.',
-            'CNH: número, categoria, validade, data em que tirou a categoria A, observação de atividade remunerada (EAR) e situação do curso de motofrete.',
-            'Moto: modelo, ano, placa, tipo de placa, se é sua, alugada ou emprestada e se o dono autorizou o uso para entregas.',
-            'Horários em que você pode trabalhar e até que distância entrega.',
+            'Data de nascimento e as funções que você marcou.',
+            'Horários em que você pode trabalhar.',
             'Chave Pix.',
-            'Contato de emergência: nome e telefone. Avise essa pessoa de que você passou o contato dela.',
-            'Fotos e arquivos: rosto, CNH, documento da moto e comprovante do curso.',
+            'Contato de emergência: nome e telefone.',
+            'Foto do rosto.',
             'O que a equipe escreveu ao conferir, como o que falta corrigir.',
-            'Aceites: qual texto você aceitou, a data, a hora e o endereço de internet (IP).',
           ]}
         </Items>
-        <p>Quem não vai trabalhar de moto não precisa enviar CNH nem dados de moto.</p>
+        <p>Só de quem escolhe trabalhar de motoboy:</p>
+        <Items>
+          {[
+            'CNH: número, categoria, validade, data em que tirou a categoria A, observação de atividade remunerada (EAR) e situação do curso de motofrete.',
+            'Moto: modelo, ano, placa, tipo de placa, se é sua, alugada ou emprestada e se o dono autorizou o uso para entregas.',
+            'Até que distância você entrega.',
+            'Fotos e arquivos da CNH, do documento da moto e do comprovante do curso.',
+          ]}
+        </Items>
+        <p>Não pedimos o endereço da sua casa e não usamos a localização do seu celular.</p>
       </>
     ),
   },
@@ -43,18 +78,27 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
+    id: 'uso-do-site',
+    title: 'O que fica registrado quando você usa o site',
+    body: (
+      <p>
+        Dia, hora, parte do sistema que foi usada e o número interno da sua conta. Serve para achar erro e proteger o sistema. O que você
+        digita não entra nesse registro.
+      </p>
+    ),
+  },
+  {
     id: 'para-que',
-    title: 'Para que usamos',
+    title: 'Para que usamos e o que a lei permite',
     body: (
       <>
         <Items>
           {[
-            'Conferir se você pode trabalhar com entrega e se os documentos são seus.',
-            'Falar com você sobre o cadastro.',
-            'Chamar para vagas na sua cidade, quando elas abrirem. Você liga e desliga os avisos de vaga no WhatsApp quando quiser.',
-            'Pagar pelo Pix, quando houver trabalho.',
-            'Falar com o contato de emergência, só em caso de emergência.',
-            'Proteger a conta, por exemplo travando a entrada depois de várias senhas erradas.',
+            'Criar a sua conta, conferir o cadastro, responder a você e, quando houver trabalho, chamar e pagar. É o que a lei chama de execução de contrato e dos passos antes dele.',
+            'Mandar aviso de vaga pelo WhatsApp. Só com a sua autorização, que você retira quando quiser.',
+            'Evitar fraude e proteger contas, por exemplo travando a entrada depois de várias senhas erradas. É interesse legítimo nosso e de quem usa o site.',
+            'Falar com o contato de emergência, só em caso de emergência, para proteger a sua vida e a sua saúde.',
+            'Guardar a prova dos aceites e cumprir ordem de autoridade. É obrigação da lei e defesa de direitos.',
           ]}
         </Items>
         <p>Não vendemos seus dados e não usamos para anúncio.</p>
@@ -62,13 +106,16 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
-    id: 'foto-do-rosto',
-    title: 'Foto do rosto',
+    id: 'decisoes',
+    title: 'Foto do rosto e decisões',
     body: (
-      <p>
-        Uma pessoa da equipe compara a foto com a da CNH. Não usamos reconhecimento facial, e a decisão sobre o cadastro é sempre de uma
-        pessoa.
-      </p>
+      <>
+        <p>Uma pessoa da equipe olha a foto do rosto e compara com a do documento. Não usamos reconhecimento facial.</p>
+        <p>
+          O sistema mostra o que falta no cadastro. Quem aprova, pede correção ou recusa é sempre uma pessoa, e você pode pedir que a
+          decisão seja revista.
+        </p>
+      </>
     ),
   },
   {
@@ -76,13 +123,16 @@ const SECTIONS: LegalSection[] = [
     title: 'Quem vê',
     body: (
       <>
-        <p>Só a equipe do Freela Delivery abre os seus documentos, e cada abertura fica registrada com nome, data e hora.</p>
-        <p>Também passam por outras empresas:</p>
+        <p>
+          Só a equipe do Freela Delivery abre os seus documentos, e cada abertura fica registrada com nome, data e hora. Nenhum restaurante
+          vê os seus dados. Antes de isso mudar, esta página vai dizer o que ele passa a ver.
+        </p>
+        <p>Outras empresas guardam ou transportam dados para nós:</p>
         <Items>
           {[
-            'O CEP que você digita vai para um serviço público de busca de endereço. Só o CEP, sem o seu nome.',
-            'As conversas com a equipe acontecem no WhatsApp e no e-mail, que têm as próprias políticas.',
-            'As empresas que hospedam o site e o banco de dados guardam as informações para nós.',
+            'Amazon Web Services: guarda o banco de dados, os documentos e as cópias de segurança em servidores no Brasil.',
+            'Vercel: entrega as páginas do site. Recebe o endereço de internet (IP) de quem visita e pode usar servidores fora do Brasil. Não recebe o seu cadastro.',
+            'WhatsApp e Google: levam as mensagens que você troca com a equipe por WhatsApp e por e-mail. Também podem usar servidores fora do Brasil e têm as próprias políticas.',
           ]}
         </Items>
         <p>Podemos entregar dados a autoridades quando a lei ou a Justiça mandar.</p>
@@ -117,31 +167,57 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
+    id: 'protecao',
+    title: 'Como protegemos',
+    body: (
+      <>
+        <Items>
+          {[
+            'O que vai do seu celular até nós passa por conexão protegida (HTTPS).',
+            'Os documentos não têm endereço público. Só abrem para você e para quem é da equipe, depois de entrar com senha.',
+            'O disco do servidor é criptografado, e há cópia de segurança todo dia.',
+          ]}
+        </Items>
+        <p>
+          Nenhum sistema é totalmente seguro. Se acontecer um vazamento que possa prejudicar você, avisamos você e a Autoridade Nacional de
+          Proteção de Dados (ANPD).
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'seus-direitos',
     title: 'Seus direitos',
     body: (
       <>
         <p>
-          Pela Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode ver, corrigir e apagar seus dados, saber com quem foram divididos
-          e retirar uma autorização que deu.
+          Pela Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode ver, corrigir, levar e apagar seus dados, saber com quem foram
+          divididos, pedir a revisão de uma decisão e retirar uma autorização que deu.
         </p>
         <Items>
           {[
             'Para ver e corrigir, entre na sua conta e abra "Seu cadastro".',
+            'Para parar de receber avisos de vaga, desligue na sua conta.',
             'Para apagar tudo, entre na sua conta e toque em "Excluir meu cadastro".',
             <>
-              Para o resto, ou se você deixou o contato de um restaurante, escreva para <MailLink />.
+              Para o resto, ou se você deixou o contato de um restaurante, escreva para <MailLink />. É o canal de quem cuida dos dados
+              pessoais aqui. Respondemos em até 15 dias.
             </>,
           ]}
         </Items>
-        <p>Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+        <p>Você também pode reclamar à ANPD.</p>
       </>
     ),
   },
   {
     id: 'mudancas',
     title: 'Mudanças nesta política',
-    body: <p>A data da versão fica no começo da página. Se a mudança afetar o uso dos seus dados, avisamos antes de ela valer.</p>,
+    body: (
+      <p>
+        A data da versão fica no começo da página. Se a mudança afetar o uso dos seus dados, avisamos antes de ela valer. Valem as leis do
+        Brasil.
+      </p>
+    ),
   },
 ];
 
