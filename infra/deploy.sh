@@ -22,6 +22,10 @@ old=$(cat .image-tag 2>/dev/null || true)
 if up "$TAG"; then
   echo "$TAG" >.image-tag
   echo "No ar: $TAG"
+  # O Caddy só lê o Caddyfile novo quando recomeça. Confere antes: com erro no arquivo, ele não voltaria.
+  docker compose -f docker-compose.prod.yml run --rm --no-deps -T caddy caddy validate --config /etc/caddy/Caddyfile </dev/null >/dev/null 2>&1 ||
+    { echo "Caddyfile com erro. A API subiu, e o Caddy segue com o arquivo anterior."; exit 1; }
+  docker compose -f docker-compose.prod.yml restart caddy </dev/null
 else
   docker compose -f docker-compose.prod.yml logs --tail 40 api </dev/null
   [ -n "$old" ] || { echo "Não subiu, e não há versão anterior."; exit 1; }
